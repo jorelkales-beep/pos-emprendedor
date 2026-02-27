@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+    <title>POS Pro v3.3 DEFINITIVO - Fusión y Fogón</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif;}
+        :root{--n:#FF9800;--v:#4CAF50;--r:#f44336;--a:#2196F3;--f:#121212;--c:#1E1E1E;--p:#9C27B0;--wa:#25D366;}
+        body{background:var(--f);color:white;padding-bottom:145px;}
+
+        /* === HEADER === */
+        .header-top{background:linear-gradient(135deg,#1a1a1a,#2a2a2a);padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;position:sticky;top:0;z-index:101;}
+        .dev-info{font-size:10px;color:#888;}
+        .dev-info .name{color:var(--n);font-weight:700;font-size:11px;}
+        .logo-btn{width:44px;height:44px;background:var(--n);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;border:none;box-shadow:0 2px 10px rgba(255,152,0,0.3);overflow:hidden;}
+        .logo-btn img{width:100%;height:100%;object-fit:cover;border-radius:10px;}
+        .logo-btn:active{transform:scale(0.95);}
+        .header-main{background:#1a1a1a;padding:12px 15px;text-align:center;border-bottom:3px solid var(--n);position:sticky;top:61px;z-index:100;}
+        #app-title{color:var(--n);font-size:20px;font-weight:800;}
+
+        /* === NAV === */
+        .nav{display:flex;background:#1a1a1a;padding:6px 8px;border-bottom:1px solid #333;overflow-x:auto;position:sticky;top:108px;z-index:99;gap:4px;-webkit-overflow-scrolling:touch;}
+        .nav::-webkit-scrollbar{height:2px;}
+        .nav-item{text-align:center;font-size:9px;color:#888;cursor:pointer;min-width:60px;padding:7px 5px;border-radius:8px;transition:all 0.3s;flex-shrink:0;white-space:nowrap;}
+        .nav-item.active{color:var(--n);font-weight:bold;background:rgba(255,152,0,0.12);border:1px solid rgba(255,152,0,0.3);}
+
+        /* === SECCIONES === */
+        .section{padding:15px;display:none;animation:fadeIn 0.3s;}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+        .section.active{display:block;}
+
+        /* === COMPONENTES BASE === */
+        .card{background:var(--c);border-radius:15px;padding:15px;margin-bottom:15px;border:1px solid #333;}
+        .input{width:100%;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #444;background:#111;color:white;font-size:15px;font-family:'Montserrat',sans-serif;}
+        .input:focus{outline:none;border-color:var(--n);}
+        textarea.input{resize:vertical;min-height:110px;line-height:1.5;}
+        select.input{cursor:pointer;}
+        .btn{width:100%;padding:14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;margin-top:10px;color:white;font-size:14px;transition:all 0.2s;font-family:'Montserrat',sans-serif;}
+        .btn:active{transform:scale(0.97);}
+        .btn-v{background:var(--v);}
+        .btn-n{background:var(--n);color:black;}
+        .btn-r{background:var(--r);}
+        .btn-a{background:var(--a);}
+        .btn-p{background:var(--p);}
+        .btn-wa{background:var(--wa);}
+        .btn-sm{flex:1;padding:9px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;color:white;font-family:'Montserrat',sans-serif;}
+        .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;}
+        .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+        .tag{display:inline-block;padding:4px 10px;border-radius:15px;font-size:11px;font-weight:600;}
+        .tag-ef{background:var(--v);color:white;} .tag-bk{background:var(--a);color:white;}
+        .tag-cr{background:var(--r);color:white;} .tag-mx{background:var(--n);color:black;}
+        .tag-py{background:var(--p);color:white;}
+        .empty{text-align:center;padding:35px;color:#555;}
+        .hidden{display:none!important;}
+        .lbl{font-size:11px;color:#888;margin-top:12px;margin-bottom:2px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:block;}
+        .inv-badge{background:linear-gradient(135deg,var(--n),#ff6f00);color:black;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;display:inline-block;}
+
+        /* === DASHBOARD === */
+        .summary-box{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px;}
+        .summary-item{background:var(--c);padding:14px;border-radius:12px;text-align:center;border:2px solid transparent;}
+        .summary-item.cash{border-color:var(--v);} .summary-item.bank{border-color:var(--a);}
+
+        /* === PRODUCTOS POR CATEGORÍA === */
+        .categoria-header{background:linear-gradient(135deg,#2a2a2a,#333);padding:10px 14px;border-radius:10px;margin:12px 0 8px;display:flex;align-items:center;gap:8px;border-left:4px solid var(--n);}
+        .categoria-header span{font-size:18px;}
+        .categoria-header b{font-size:14px;color:var(--n);}
+        .categoria-header small{font-size:11px;color:#888;margin-left:auto;}
+        .products-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:5px;}
+        .product-card{background:var(--c);border-radius:10px;padding:12px;text-align:center;cursor:pointer;border:2px solid transparent;transition:all 0.3s;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:95px;}
+        .product-card:active{transform:scale(0.95);}
+        .product-card:hover,.product-card:focus{border-color:var(--n);}
+        .product-card.agotado{opacity:0.35;pointer-events:none;background:#0d0d0d;}
+        .product-card .p-emoji{font-size:26px;margin-bottom:4px;}
+        .product-card .p-name{font-size:12px;font-weight:700;margin-bottom:3px;line-height:1.2;}
+        .product-card .p-price{font-size:17px;font-weight:800;color:var(--n);}
+        .product-card .p-stock{font-size:10px;margin-top:3px;}
+
+        /* === CARRITO === */
+        .cart-item{background:#2a2a2a;padding:11px;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
+        .total-box{background:linear-gradient(135deg,var(--n),#ff6f00);color:black;padding:18px;border-radius:14px;text-align:center;margin:14px 0;}
+        .change-box{background:var(--v);color:white;padding:13px;border-radius:10px;text-align:center;margin-top:10px;font-size:17px;font-weight:bold;display:none;}
+
+        /* === MODALES === */
+        .modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.92);z-index:1000;justify-content:center;align-items:flex-end;}
+        .modal-content{background:var(--c);border-radius:20px 20px 0 0;padding:20px;width:100%;max-height:92vh;overflow-y:auto;animation:slideUp 0.3s;}
+        @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+        .pay-tabs{display:flex;background:#2a2a2a;border-radius:12px;padding:4px;margin-bottom:18px;}
+        .pay-tab{flex:1;padding:10px 5px;text-align:center;border-radius:10px;cursor:pointer;font-size:11px;font-weight:600;transition:all 0.3s;}
+        .pay-tab.active{background:var(--n);color:black;}
+        .pay-panel{display:none;}
+        .pay-panel.active{display:block;}
+
+        /* === MODAL POST-VENTA === */
+        .post-sale-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:2000;justify-content:center;align-items:center;padding:20px;}
+        .post-sale-content{background:linear-gradient(145deg,#1E1E1E,#2a2a2a);border-radius:20px;padding:28px;width:100%;max-width:400px;text-align:center;border:2px solid var(--n);}
+        .post-sale-icon{font-size:64px;margin-bottom:15px;}
+        .post-sale-title{color:var(--n);font-size:24px;font-weight:800;margin-bottom:10px;}
+        .post-sale-subtitle{color:#888;font-size:14px;margin-bottom:20px;white-space:pre-line;}
+        .post-sale-buttons{display:flex;flex-direction:column;gap:12px;}
+        .post-sale-btn{padding:16px;border-radius:12px;border:none;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.3s;}
+        .post-sale-btn:hover{transform:scale(1.02);}
+
+        /* === MODAL AGRADECIMIENTO === */
+        .thanks-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:2001;justify-content:center;align-items:center;padding:20px;}
+        .thanks-content{background:linear-gradient(145deg,#1E1E1E,#2a2a2a);border-radius:20px;padding:28px;width:100%;max-width:380px;text-align:center;border:2px solid var(--v);}
+        .thanks-icon{font-size:64px;margin-bottom:15px;animation:pulse 1.5s infinite;}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+        .thanks-title{color:var(--v);font-size:24px;font-weight:800;margin-bottom:10px;}
+        .thanks-text{color:#aaa;font-size:14px;margin-bottom:20px;line-height:1.6;}
+        .thanks-buttons{display:flex;flex-direction:column;gap:12px;}
+
+        /* === MODAL WHATSAPP === */
+        .wa-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:3000;justify-content:center;align-items:center;padding:20px;}
+        .wa-content{background:linear-gradient(145deg,#1E1E1E,#2a2a2a);border-radius:20px;padding:28px;width:100%;max-width:360px;text-align:center;border:2px solid var(--wa);}
+        .wa-logo{width:75px;height:75px;background:var(--wa);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;margin:0 auto 18px;animation:pulse-g 1.5s infinite;}
+        @keyframes pulse-g{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,0.7)}50%{box-shadow:0 0 0 16px rgba(37,211,102,0)}}
+
+        /* === MODAL DONACIÓN === */
+        .donate-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:2000;justify-content:center;align-items:center;padding:20px;}
+        .donate-content{background:linear-gradient(145deg,#1E1E1E,#2a2a2a);border-radius:20px;padding:26px;width:100%;max-width:380px;text-align:center;border:2px solid var(--p);position:relative;}
+        .donate-box{background:#0a0a0a;border-radius:12px;padding:16px;margin:10px 0;border:1px solid #333;}
+        .donate-box .d-label{color:#666;font-size:11px;text-transform:uppercase;letter-spacing:1px;}
+        .donate-box .d-num{color:var(--n);font-size:21px;font-weight:800;margin:4px 0;}
+        .donate-box .d-alias{color:var(--v);font-size:15px;font-weight:600;}
+        .btn-copy{background:var(--p);color:white;border:none;padding:8px 16px;border-radius:8px;font-size:12px;cursor:pointer;margin-top:7px;font-family:'Montserrat',sans-serif;}
+        .btn-close-x{position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.1);border:none;color:white;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;}
+
+        /* === FLOAT DONATE === */
+        .donate-float{position:fixed;bottom:90px;right:16px;background:linear-gradient(135deg,var(--p),#7b1fa2);color:white;padding:10px 16px;border-radius:25px;font-size:12px;font-weight:700;cursor:pointer;z-index:999;box-shadow:0 4px 15px rgba(156,39,176,0.4);display:flex;align-items:center;gap:7px;animation:bounce 2s infinite;border:2px solid rgba(255,255,255,0.1);}
+        @keyframes bounce{0%,20%,50%,80%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}60%{transform:translateY(-3px)}}
+        .close-x-f{background:rgba(255,255,255,0.2);width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;}
+
+        /* === BOTÓN FLOTANTE VOLVER === */
+        .back-float{position:fixed;bottom:160px;right:16px;background:linear-gradient(135deg,var(--v),#388E3C);color:white;padding:14px 20px;border-radius:25px;font-size:14px;font-weight:700;cursor:pointer;z-index:1001;box-shadow:0 6px 20px rgba(76,175,80,0.5);display:none;align-items:center;gap:10px;border:2px solid rgba(255,255,255,0.2);animation:pulse-back 1.5s infinite;}
+        @keyframes pulse-back{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+        /* === FOOTER === */
+        .dev-footer{background:linear-gradient(145deg,#0a0a0a,#1a1a1a);border-top:2px solid var(--p);padding:12px;text-align:center;position:fixed;bottom:0;left:0;right:0;z-index:98;}
+        .dev-footer .heart{color:#e91e63;animation:pulse-h 1.5s infinite;display:inline-block;}
+        @keyframes pulse-h{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+        .dev-footer p{margin:2px 0;font-size:11px;color:#888;}
+        .dev-footer .dev-name{color:var(--n);font-weight:700;font-size:12px;}
+
+        /* === CONFIG SECTION === */
+        .config-block{background:#1a1a1a;padding:18px;border-radius:15px;margin-bottom:18px;border:2px solid var(--n);}
+        .config-block.bank{border-color:var(--a);}
+        .config-block.wa{border-color:var(--wa);}
+        .config-block.pos{border-color:var(--p);}
+        .config-block h3{margin-bottom:5px;}
+        .config-block .sub{font-size:11px;color:#666;margin-bottom:12px;}
+        .legal-info{background:#0a0a0a;padding:13px;border-radius:10px;margin-bottom:15px;border:1px solid #333;font-size:12px;color:#888;}
+        .legal-info p{margin-bottom:4px;}
+
+        /* === LOGO UPLOAD === */
+        .logo-upload{border:2px dashed #444;border-radius:12px;padding:18px;text-align:center;cursor:pointer;margin-top:7px;transition:all 0.3s;}
+        .logo-upload:hover{border-color:var(--n);}
+        .logo-prev{width:75px;height:75px;border-radius:10px;object-fit:cover;margin:8px auto;display:block;}
+
+        /* === INVENTARIO === */
+        .cat-block{background:var(--c);border-radius:12px;margin-bottom:12px;overflow:hidden;border:1px solid #333;}
+        .cat-block-header{background:linear-gradient(135deg,#2a2a2a,#333);padding:12px 15px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+        .cat-block-header .cat-name{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;}
+        .cat-block-body{padding:10px;}
+        .inv-item{background:#111;border-radius:8px;padding:11px;margin-bottom:8px;border:1px solid #2a2a2a;}
+        .inv-item:last-child{margin-bottom:0;}
+
+        /* === DEUDAS === */
+        .debt-card{background:var(--c);border-radius:12px;padding:14px;margin-bottom:10px;border-left:4px solid var(--r);}
+        .sale-card{background:var(--c);border-radius:12px;padding:12px;margin-bottom:10px;}
+
+        /* === ESTADÍSTICAS CLIENTE === */
+        .client-stats{background:#0a0a0a;border-radius:10px;padding:12px;margin-top:10px;border:1px solid #333;}
+        .client-stat-row{display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;}
+        .client-stat-row:last-child{margin-bottom:0;}
+
+        /* === PRINT === */
+        #ticket-print{display:none;}
+        @media print{
+            body>*{display:none!important;}
+            #ticket-print{display:block!important;position:fixed;top:0;left:0;width:80mm;background:white;color:black;padding:8px;font-family:monospace;font-size:11px;}
+            .no-print{display:none!important;}
+        }
+        .ticket-line{border-top:1px dashed #999;margin:6px 0;}
+        .ticket-row{display:flex;justify-content:space-between;font-size:11px;}
+    </style>
+</head>
+<body>
+
+<!-- TICKET OCULTO PARA IMPRIMIR -->
+<div id="ticket-print"></div>
+
+<!-- HEADER TOP -->
+<div class="header-top">
+    <div class="dev-info">
+        <div class="name">POS Pro v3.3 DEFINITIVO</div>
+        <div>by Jorel Kales</div>
+        <div>Lebrija-Santander 🇨🇴</div>
+    </div>
+    <button class="logo-btn" id="logo-btn-header" onclick="goBackToApp()" title="Volver al inicio">
+        <span id="logo-emoji-hdr">🧮</span>
+    </button>
+</div>
+
+<!-- HEADER MAIN -->
+<div class="header-main">
+    <div id="app-title">FUSIÓN Y FOGÓN 🍍</div>
+</div>
+
+<!-- NAV -->
+<div class="nav" id="main-nav">
+    <div class="nav-item active" onclick="nav('home')">🏠<br>Caja</div>
+    <div class="nav-item" onclick="nav('sell')">🛒<br>Vender</div>
+    <div class="nav-item" onclick="nav('sales')">📋<br>Ventas</div>
+    <div class="nav-item" onclick="nav('expenses')">💸<br>Gastos</div>
+    <div class="nav-item" onclick="nav('inventory')">📦<br>Inventario</div>
+    <div class="nav-item" onclick="nav('debts')">📝<br>Deudas</div>
+    <div class="nav-item" onclick="nav('history')">📜<br>Cierres</div>
+    <div class="nav-item" onclick="nav('close')">📊<br>Cierre</div>
+    <div class="nav-item" onclick="nav('config')">⚙️<br>Config</div>
+</div>
+
+<!-- ═══════════ CAJA ═══════════ -->
+<div id="section-home" class="section active">
+    <div class="card" style="border:2px solid var(--n)">
+        <p style="color:var(--n);font-size:12px;font-weight:bold">💰 TOTAL VENTAS BRUTAS</p>
+        <h2 id="d-bruto" style="color:var(--n);font-size:32px;margin-top:5px">$0</h2>
+    </div>
+    <div class="summary-box">
+        <div class="summary-item cash">
+            <p style="font-size:11px;color:#888;margin-bottom:5px">💵 EFECTIVO</p>
+            <h2 id="d-cash" style="color:var(--v);font-size:20px">$0</h2>
+        </div>
+        <div class="summary-item bank">
+            <p style="font-size:11px;color:#888;margin-bottom:5px" id="d-bank-lbl">📱 NEQUI</p>
+            <h2 id="d-bank" style="color:var(--a);font-size:20px">$0</h2>
+        </div>
+    </div>
+    <div class="card" id="d-credit-box" style="border:2px solid var(--r);display:none;">
+        <p style="color:var(--r);font-size:12px;font-weight:bold">📝 CRÉDITO PENDIENTE</p>
+        <h2 id="d-credit" style="color:var(--r);font-size:24px;margin-top:5px">$0</h2>
+    </div>
+    <div class="card">
+        <p style="color:var(--r);font-size:12px;font-weight:bold">💸 GASTOS DEL DÍA</p>
+        <h2 id="d-exp" style="color:var(--r);font-size:24px;margin-top:5px">$0</h2>
+    </div>
+    <div class="card" style="border:2px solid var(--v)">
+        <p style="color:var(--v);font-size:12px;font-weight:bold">💵 DINERO EN EFECTIVO</p>
+        <h2 id="d-cajacash" style="color:var(--v);font-size:28px;margin-top:5px">$0</h2>
+    </div>
+    <div class="card" style="border:2px solid var(--a)">
+        <p style="color:var(--a);font-size:12px;font-weight:bold" id="d-bankbal-lbl">📱 SALDO EN BANCO</p>
+        <h2 id="d-cajabank" style="color:var(--a);font-size:28px;margin-top:5px">$0</h2>
+    </div>
+    <button class="btn btn-n" onclick="nav('sell')">🛒 EMPEZAR A VENDER</button>
+</div>
+
+<!-- ═══════════ VENDER ═══════════ -->
+<div id="section-sell" class="section">
+    <div id="sell-search-bar" style="margin-bottom:12px;">
+        <input type="text" class="input" id="search-prod" placeholder="🔍 Buscar producto..." oninput="renderProductsSell()" style="margin-top:0;">
+    </div>
+    <div id="products-sell-area"></div>
+
+    <!-- CARRITO -->
+    <div id="cart-area" style="display:none;margin-top:16px;">
+        <div class="card">
+            <h3 style="margin-bottom:12px">🛒 Carrito <span id="cart-count-badge" style="background:var(--n);color:black;padding:2px 10px;border-radius:15px;font-size:13px">0</span></h3>
+            <div id="cart-items"></div>
+            <div class="total-box">
+                <p style="font-size:12px;opacity:0.8">TOTAL A PAGAR</p>
+                <h2 id="cart-total" style="font-size:28px;margin-top:4px">$0</h2>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button class="btn btn-r" onclick="clearCart()" style="flex:1;margin-top:0;padding:12px;">🗑️ Vaciar</button>
+                <button class="btn btn-v" onclick="openPayModal()" style="flex:2;margin-top:0;padding:12px;">💳 IR A PAGAR</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ VENTAS ═══════════ -->
+<div id="section-sales" class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3>📋 Ventas de Hoy</h3>
+        <span class="inv-badge" id="sales-badge">0</span>
+    </div>
+    <div id="sales-list"></div>
+</div>
+
+<!-- ═══════════ GASTOS ═══════════ -->
+<div id="section-expenses" class="section">
+    <div class="card">
+        <h3 style="margin-bottom:12px">💸 Registrar Gasto</h3>
+        <span class="lbl">Descripción</span>
+        <input type="text" id="exp-desc" class="input" placeholder="¿En qué gastaste?">
+        <span class="lbl">Monto</span>
+        <input type="number" id="exp-amount" class="input" placeholder="0">
+        <div class="pay-tabs" style="margin:12px 0;">
+            <div class="pay-tab active" onclick="selExpMethod('cash',this)">💵 Efectivo</div>
+            <div class="pay-tab" onclick="selExpMethod('bank',this)" id="exp-bank-tab">📱 Nequi</div>
+        </div>
+        <button class="btn btn-r" onclick="saveExpense()">GUARDAR GASTO</button>
+    </div>
+    <h3 style="margin:12px 0 10px">📜 Gastos del día</h3>
+    <div id="expenses-list"></div>
+</div>
+
+<!-- ═══════════ INVENTARIO ═══════════ -->
+<div id="section-inventory" class="section">
+    <div class="card">
+        <h3 style="margin-bottom:12px">🗂️ Nueva Categoría</h3>
+        <div class="grid2">
+            <div>
+                <span class="lbl">Emoji</span>
+                <input type="text" id="cat-emoji" class="input" placeholder="🥩" maxlength="3" style="text-align:center;font-size:24px;">
+            </div>
+            <div>
+                <span class="lbl">Nombre</span>
+                <input type="text" id="cat-name" class="input" placeholder="Ej: Charcutería">
+            </div>
+        </div>
+        <button class="btn btn-n" onclick="saveCategory()" style="margin-top:10px;">➕ CREAR CATEGORÍA</button>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:12px">📦 Nuevo Producto</h3>
+        <span class="lbl">Categoría</span>
+        <select id="prod-cat" class="input">
+            <option value="">-- Seleccionar categoría --</option>
+        </select>
+        <span class="lbl">Nombre del Producto</span>
+        <input type="text" id="prod-name" class="input" placeholder="Ej: Chorizo Santarrosano">
+        <div class="grid2">
+            <div>
+                <span class="lbl">Costo ($)</span>
+                <input type="number" id="prod-cost" class="input" placeholder="0">
+            </div>
+            <div>
+                <span class="lbl">Precio ($)</span>
+                <input type="number" id="prod-price" class="input" placeholder="0">
+            </div>
+        </div>
+        <div class="grid2">
+            <div>
+                <span class="lbl">Stock</span>
+                <input type="number" id="prod-stock" class="input" placeholder="0">
+            </div>
+            <div>
+                <span class="lbl">Emoji</span>
+                <input type="text" id="prod-emoji" class="input" placeholder="🌭" maxlength="3" style="text-align:center;font-size:20px;">
+            </div>
+        </div>
+        <button class="btn btn-n" onclick="saveProduct()">💾 GUARDAR PRODUCTO</button>
+    </div>
+
+    <h3 style="margin:5px 0 12px">📋 Inventario por Categorías</h3>
+    <div id="inventory-list"></div>
+</div>
+
+<!-- ═══════════ DEUDAS ═══════════ -->
+<div id="section-debts" class="section">
+    <div class="card" style="border:2px solid var(--r);margin-bottom:15px;">
+        <p style="color:var(--r);font-size:12px;font-weight:bold">📝 TOTAL PENDIENTE</p>
+        <h2 id="total-deuda" style="color:var(--r);font-size:28px;margin-top:5px">$0</h2>
+    </div>
+    <div id="debts-list"></div>
+</div>
+
+<!-- ═══════════ HISTORIAL ═══════════ -->
+<div id="section-history" class="section">
+    <h3 style="margin-bottom:14px">📜 Historial de Cierres</h3>
+    <div id="history-list"></div>
+    <button class="btn btn-r" onclick="clearHistory()" style="margin-top:12px;">🗑️ BORRAR HISTORIAL</button>
+</div>
+
+<!-- ═══════════ CIERRE ═══════════ -->
+<div id="section-close" class="section">
+    <h3 style="margin-bottom:14px">📊 Cierre de Caja</h3>
+    <div class="card" style="border:2px solid var(--n)">
+        <h4 style="color:var(--n);margin-bottom:10px">💰 VENTAS</h4>
+        <div class="row"><span>Efectivo:</span><b style="color:var(--v)">$<span id="cl-cashv">0</span></b></div>
+        <div class="row"><span id="cl-bank-lbl">Nequi:</span><b style="color:var(--a)">$<span id="cl-bankv">0</span></b></div>
+        <div class="row"><span>Pagos Deudas:</span><b style="color:var(--p)">$<span id="cl-dp">0</span></b></div>
+        <div class="row"><span>Crédito:</span><b style="color:var(--r)">$<span id="cl-cred">0</span></b></div>
+        <hr style="border-color:#444;margin:8px 0">
+        <div class="row" style="font-size:18px"><span>TOTAL:</span><b style="color:var(--n)">$<span id="cl-total">0</span></b></div>
+    </div>
+    <div class="card">
+        <h4 style="color:var(--r);margin-bottom:10px">💸 GASTOS</h4>
+        <div class="row"><span>Efectivo:</span><b style="color:var(--r)">$<span id="cl-expcash">0</span></b></div>
+        <div class="row"><span id="cl-expbank-lbl">Nequi:</span><b style="color:var(--r)">$<span id="cl-expbank">0</span></b></div>
+        <hr style="border-color:#444;margin:8px 0">
+        <div class="row"><span>TOTAL:</span><b style="color:var(--r)">$<span id="cl-exptotal">0</span></b></div>
+    </div>
+    <div class="card" style="border:2px solid var(--v)">
+        <h4 style="color:var(--v);margin-bottom:10px">💵 EFECTIVO EN CAJA</h4>
+        <div class="row"><span>Recibido:</span><b>$<span id="cl-cashrec">0</span></b></div>
+        <div class="row"><span>Gastos:</span><b style="color:var(--r)">-$<span id="cl-cashgast">0</span></b></div>
+        <hr style="border-color:#444;margin:8px 0">
+        <div class="row" style="font-size:20px"><span>EN CAJA:</span><b style="color:var(--v)">$<span id="cl-cashfin">0</span></b></div>
+    </div>
+    <div class="card" style="border:2px solid var(--a)">
+        <h4 style="color:var(--a);margin-bottom:10px" id="cl-bank-titulo">📱 SALDO BANCO</h4>
+        <div class="row"><span>Recibido:</span><b>$<span id="cl-bankrec">0</span></b></div>
+        <div class="row"><span>Gastos:</span><b style="color:var(--r)">-$<span id="cl-bankgast">0</span></b></div>
+        <hr style="border-color:#444;margin:8px 0">
+        <div class="row" style="font-size:20px"><span>SALDO:</span><b style="color:var(--a)">$<span id="cl-bankfin">0</span></b></div>
+    </div>
+    <div class="card" id="cl-credit-box" style="border:2px solid var(--r);display:none;">
+        <h4 style="color:var(--r)">📝 CRÉDITO PENDIENTE</h4>
+        <div class="row" style="font-size:18px;margin-top:8px"><span>Total:</span><b style="color:var(--r)">$<span id="cl-creditpend">0</span></b></div>
+    </div>
+    <button class="btn btn-v" onclick="archiveDay()" style="margin-top:14px;font-size:16px;padding:18px;">📄💾 ARCHIVAR DÍA Y GENERAR PDF</button>
+</div>
+
+<!-- ═══════════ CONFIGURACIÓN ═══════════ -->
+<div id="section-config" class="section">
+    <div class="config-block">
+        <h3 style="color:var(--n)">🏢 Datos de la Empresa</h3>
+        <p class="sub">Aparecen en tickets, PDFs y mensajes WhatsApp</p>
+
+        <span class="lbl">Logo del Negocio</span>
+        <div class="logo-upload" onclick="document.getElementById('logo-input').click()">
+            <img id="logo-prev" class="logo-prev hidden" src="" alt="Logo">
+            <div id="logo-ph">📷 Tocar para subir logo<br><small style="color:#666">Desde tu galería del móvil</small></div>
+        </div>
+        <input type="file" id="logo-input" accept="image/*" style="display:none" onchange="loadLogo(this)">
+
+        <span class="lbl">Nombre del Negocio</span>
+        <input type="text" id="cfg-name" class="input" placeholder="Nombre">
+        <span class="lbl">NIT</span>
+        <input type="text" id="cfg-nit" class="input" placeholder="Ej: 91182855-1">
+        <span class="lbl">Régimen</span>
+        <input type="text" id="cfg-regimen" class="input" placeholder="Simplificado / Común">
+        <span class="lbl">Dirección</span>
+        <input type="text" id="cfg-address" class="input" placeholder="Dirección">
+        <span class="lbl">Teléfono / WhatsApp</span>
+        <input type="text" id="cfg-phone" class="input" placeholder="3001234567">
+        <span class="lbl">Ciudad / Municipio</span>
+        <input type="text" id="cfg-city" class="input" placeholder="Lebrija, Santander">
+    </div>
+
+    <div class="config-block bank">
+        <h3 style="color:var(--a)">🏦 Datos Bancarios</h3>
+        <p class="sub">Se muestran al cliente cuando paga por transferencia</p>
+        <span class="lbl">Entidad (Banco / Nequi / Daviplata...)</span>
+        <input type="text" id="cfg-bankname" class="input" placeholder="Ej: Nequi">
+        <span class="lbl">Número de Cuenta / Nequi</span>
+        <input type="text" id="cfg-account" class="input" placeholder="3001234567">
+        <span class="lbl">Llave BRE-B (Número)</span>
+        <input type="text" id="cfg-llave1" class="input" placeholder="0090443768">
+        <span class="lbl">Llave BRE-B (Alias)</span>
+        <input type="text" id="cfg-llave2" class="input" placeholder="@alias">
+    </div>
+
+    <div class="config-block wa">
+        <h3 style="color:var(--wa)">💬 Plantillas WhatsApp</h3>
+        <p class="sub">Variables: {nombre} {monto} {detalle} {negocio} {nit} {banco} {cuenta} {llave1} {llave2}</p>
+        
+        <span class="lbl">Plantilla Recordatorio (Deudas)</span>
+        <textarea id="cfg-wa-template" class="input" rows="6"></textarea>
+        
+        <span class="lbl">Plantilla Agradecimiento (Pagos de Deuda)</span>
+        <textarea id="cfg-wa-thanks" class="input" rows="6"></textarea>
+        
+        <!-- ✅ NUEVO: Plantilla para confirmación de compra -->
+        <span class="lbl">Plantilla Confirmación Compra (Pagos de Contado)</span>
+        <textarea id="cfg-wa-compra" class="input" rows="6"></textarea>
+        
+        <button class="btn btn-wa" style="margin-top:8px;" onclick="resetWaTemplates()">↩️ Restaurar plantillas originales</button>
+    </div>
+
+    <div class="config-block pos">
+        <h3 style="color:var(--p)">🔢 Numeración POS</h3>
+        <p class="sub">Número correlativo de facturas</p>
+        <div class="grid2">
+            <div>
+                <span class="lbl">Prefijo</span>
+                <input type="text" id="cfg-prefix" class="input" placeholder="FAC">
+            </div>
+            <div>
+                <span class="lbl">Número inicial</span>
+                <input type="number" id="cfg-startnum" class="input" placeholder="1">
+            </div>
+        </div>
+        <p style="font-size:12px;color:#888;margin-top:8px;">Próxima factura: <b style="color:var(--p)" id="next-inv-preview">#0001</b></p>
+    </div>
+
+    <button class="btn btn-v" onclick="saveConfig()">💾 GUARDAR TODA LA CONFIGURACIÓN</button>
+
+    <div class="legal-info" style="margin-top:14px;">
+        <p style="color:var(--n);font-weight:bold;margin-bottom:8px">📋 DATOS GUARDADOS</p>
+        <p><b>Negocio:</b> <span id="pv-name">-</span></p>
+        <p><b>NIT:</b> <span id="pv-nit">-</span></p>
+        <p><b>Dirección:</b> <span id="pv-address">-</span></p>
+        <p><b>Teléfono:</b> <span id="pv-phone">-</span></p>
+        <p><b>Ciudad:</b> <span id="pv-city">-</span></p>
+        <p><b>Entidad:</b> <span id="pv-bank">-</span></p>
+        <p><b>Cuenta:</b> <span id="pv-account">-</span></p>
+    </div>
+</div>
+
+<!-- ═══════════ MODAL PAGO ═══════════ -->
+<div id="pay-modal" class="modal-overlay" onclick="closePayModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3>💳 Finalizar Venta</h3>
+            <span class="inv-badge" id="modal-inv-num">#0001</span>
+        </div>
+        <div class="pay-tabs">
+            <div class="pay-tab active" onclick="selPayMethod('cash',this)">💵 Efectivo</div>
+            <div class="pay-tab" onclick="selPayMethod('bank',this)" id="pay-bank-tab">📱 Nequi</div>
+            <div class="pay-tab" onclick="selPayMethod('mixed',this)">⚡ Mixto</div>
+            <div class="pay-tab" onclick="selPayMethod('credit',this)">📝 Fiado</div>
+        </div>
+        <!-- EFECTIVO -->
+        <div id="panel-cash" class="pay-panel active">
+            <div class="total-box"><p>TOTAL</p><h2 id="pay-total-cash">$0</h2></div>
+            
+            <!-- ✅ NUEVO: Campos opcionales para cliente en compras de contado -->
+            <div style="background:#111;padding:12px;border-radius:8px;margin-bottom:12px;border:1px solid #333;">
+                <p style="font-size:11px;color:#888;margin-bottom:8px;">📱 Datos del cliente (opcional - para enviar confirmación)</p>
+                <input type="text" id="cash-client-name" class="input" placeholder="Nombre del cliente" style="margin-top:0;margin-bottom:8px;">
+                <input type="tel" id="cash-client-phone" class="input" placeholder="WhatsApp (ej: 3001234567)" style="margin-top:0;">
+            </div>
+            
+            <span class="lbl">Monto recibido</span>
+            <input type="number" id="cash-rec" class="input" placeholder="¿Cuánto te dieron?" oninput="calcChange()">
+            <div id="change-box" class="change-box">Cambio: $<span id="change-amt">0</span></div>
+        </div>
+        <!-- BANCO -->
+        <div id="panel-bank" class="pay-panel"></div>
+        <!-- MIXTO -->
+        <div id="panel-mixed" class="pay-panel">
+            <div class="total-box"><p>TOTAL</p><h2 id="pay-total-mixed">$0</h2></div>
+            
+            <!-- ✅ NUEVO: Campos opcionales para cliente en compras de contado -->
+            <div style="background:#111;padding:12px;border-radius:8px;margin-bottom:12px;border:1px solid #333;">
+                <p style="font-size:11px;color:#888;margin-bottom:8px;">📱 Datos del cliente (opcional - para enviar confirmación)</p>
+                <input type="text" id="mixed-client-name" class="input" placeholder="Nombre del cliente" style="margin-top:0;margin-bottom:8px;">
+                <input type="tel" id="mixed-client-phone" class="input" placeholder="WhatsApp (ej: 3001234567)" style="margin-top:0;">
+            </div>
+            
+            <span class="lbl">Efectivo</span>
+            <input type="number" id="mix-cash" class="input" placeholder="0" oninput="calcMixed()">
+            <span class="lbl">Transferencia</span>
+            <input type="number" id="mix-bank" class="input" placeholder="0" oninput="calcMixed()">
+            <div id="mix-status" style="text-align:center;margin-top:10px;font-weight:bold;color:var(--r)">Faltan: $0</div>
+        </div>
+        <!-- FIADO -->
+        <div id="panel-credit" class="pay-panel">
+            <div class="total-box" style="background:var(--r)"><p>TOTAL A FIAR</p><h2 id="pay-total-credit">$0</h2></div>
+            <span class="lbl">Nombre del cliente</span>
+            <input type="text" id="credit-name" class="input" placeholder="Nombre completo">
+            <span class="lbl">WhatsApp del cliente</span>
+            <input type="tel" id="credit-phone" class="input" placeholder="3001234567">
+        </div>
+        <div style="display:flex;gap:10px;margin-top:18px;">
+            <button class="btn btn-r" onclick="closePayModal()" style="flex:1;margin-top:0;">Cancelar</button>
+            <button class="btn btn-v" onclick="processSale()" style="flex:2;margin-top:0;">✅ CONFIRMAR</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL POST-VENTA -->
+<div id="post-sale-modal" class="post-sale-modal">
+    <div class="post-sale-content">
+        <div class="post-sale-icon" id="post-sale-icon">🎉</div>
+        <div class="post-sale-title" id="post-sale-title">¡Venta Exitosa!</div>
+        <div class="post-sale-subtitle" id="post-sale-details">Factura #0001 - Total: $0</div>
+        <div class="post-sale-buttons">
+            <button class="post-sale-btn" id="btn-wa-post" style="background:var(--wa);color:white;" onclick="sendInvoiceWhatsApp()">
+                📱 Enviar por WhatsApp
+            </button>
+            <button class="post-sale-btn" style="background:var(--a);color:white;" onclick="downloadSalePDF()">
+                📄 Descargar PDF
+            </button>
+            <button class="post-sale-btn" style="background:var(--n);color:black;" onclick="printSaleTicket()">
+                🖨️ Imprimir Ticket
+            </button>
+            <button class="post-sale-btn" style="background:#555;color:white;" onclick="closePostSaleModal()">
+                ✕ Cerrar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL AGRADECIMIENTO -->
+<div id="thanks-modal" class="thanks-modal">
+    <div class="thanks-content">
+        <div class="thanks-icon">🙏</div>
+        <div class="thanks-title">¡Pago Recibido!</div>
+        <div class="thanks-text" id="thanks-text">
+            El cliente <b id="thanks-client">Nombre</b> ha pagado <b id="thanks-amount">$0</b>.<br><br>
+            ¿Deseas enviar un mensaje de agradecimiento por WhatsApp?
+        </div>
+        <div class="thanks-buttons">
+            <button class="post-sale-btn" style="background:var(--wa);color:white;" onclick="sendThanksWhatsApp()">
+                📱 Sí, enviar WhatsApp
+            </button>
+            <button class="post-sale-btn" style="background:#555;color:white;" onclick="closeThanksModal()">
+                No, cerrar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDITAR VENTA -->
+<div id="edit-modal" class="modal-overlay" onclick="closeEditModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()" style="border-radius:15px;">
+        <h3 style="text-align:center;margin-bottom:14px">✏️ Editar Venta</h3>
+        <input type="hidden" id="edit-id">
+        <select id="edit-method" class="input" style="margin:10px 0;">
+            <option value="cash">💵 Efectivo</option>
+            <option value="bank" id="edit-bank-opt">📱 Nequi</option>
+            <option value="mixed">⚡ Mixto</option>
+            <option value="credit">📝 Fiado</option>
+        </select>
+        <input type="number" id="edit-amount" class="input" placeholder="Nuevo monto">
+        <div style="display:flex;gap:10px;margin-top:14px;">
+            <button class="btn btn-r" onclick="closeEditModal()" style="flex:1;margin-top:0;">Cancelar</button>
+            <button class="btn btn-v" onclick="saveEdit()" style="flex:1;margin-top:0;">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL WHATSAPP -->
+<div id="wa-modal" class="wa-modal">
+    <div class="wa-content">
+        <div class="wa-logo">💬</div>
+        <h3 style="color:var(--wa);margin-bottom:8px">Enviar por WhatsApp</h3>
+        <p style="color:#aaa;font-size:13px;margin-bottom:4px">Se abrirá WhatsApp con el mensaje listo para enviar.</p>
+        <p style="color:#666;font-size:12px;margin-bottom:20px;line-height:1.5">Al terminar, usa el botón <b style="color:var(--n)">← Atrás</b> de tu teléfono para volver a la app.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button style="background:transparent;color:#888;border:1px solid #444;padding:13px 22px;border-radius:10px;font-size:14px;cursor:pointer;font-family:'Montserrat',sans-serif;" onclick="closeWaModal()">Cancelar</button>
+            <button style="background:var(--wa);color:white;border:none;padding:13px 22px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;" onclick="confirmWa()">📱 Abrir WhatsApp</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DONACIÓN -->
+<div id="donate-modal" class="donate-modal" onclick="closeDonateModal(event)">
+    <div class="donate-content" onclick="event.stopPropagation()">
+        <button class="btn-close-x" onclick="document.getElementById('donate-modal').style.display='none'">×</button>
+        <div style="font-size:46px;margin-bottom:10px;display:inline-block;animation:pulse-h 1.5s infinite">💜</div>
+        <h3 style="color:var(--p);margin-bottom:8px">¡Apoya este proyecto!</h3>
+        <p style="color:#aaa;font-size:13px;margin-bottom:14px;line-height:1.5">Desarrollado con ❤️ para emprendedores colombianos. Si te ayuda, considera apoyar al dev:</p>
+        <div class="donate-box">
+            <div class="d-label">Nequi del Desarrollador</div>
+            <div class="d-num">3156152491</div>
+            <button class="btn-copy" onclick="copyText('3156152491')">📋 Copiar</button>
+        </div>
+        <div class="donate-box">
+            <div class="d-label">Llave BRE-B</div>
+            <div class="d-alias">@3156152491</div>
+            <button class="btn-copy" onclick="copyText('@3156152491')">📋 Copiar</button>
+        </div>
+        <p style="font-size:11px;color:#555;margin-top:12px"><b style="color:var(--n)">Jorel Kales</b> • Lebrija, Santander 🇨🇴<br>POS Pro v3.3 DEFINITIVO</p>
+        <button style="background:transparent;color:#555;border:1px solid #333;padding:8px 16px;border-radius:8px;font-size:11px;margin-top:10px;cursor:pointer;font-family:'Montserrat',sans-serif;" onclick="neverDonate()">No mostrar de nuevo</button>
+    </div>
+</div>
+
+<!-- BOTÓN FLOTANTE VOLVER -->
+<div class="back-float" id="back-float" onclick="returnFromWa()">
+    🔙 VOLVER A LA APP
+</div>
+
+<!-- FLOAT DONATE -->
+<div class="donate-float" id="donate-btn" onclick="openDonateModal()">
+    💜 Apoyar Dev
+    <span class="close-x-f" onclick="hideDonateBtn(event)">×</span>
+</div>
+
+<!-- FOOTER -->
+<div class="dev-footer">
+    <p class="dev-name">Desarrollador: Jorel Kales</p>
+    <p style="color:var(--a);font-size:10px">📍 Lebrija - Santander, Colombia</p>
+    <p>Hecho con <span class="heart">❤</span> para emprendedores 🇨🇴</p>
+    <p style="margin-top:3px;font-size:9px;color:#444">POS Pro v3.3 DEFINITIVO • 2025</p>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// POS PRO v3.3 DEFINITIVO - CÓDIGO COMPLETO CORREGIDO
+// ════════════════════════════════════════════════════════════════
+
+// ESTADO GLOBAL
+let products   = JSON.parse(localStorage.getItem('ff_products'))    || [];
+let categories = JSON.parse(localStorage.getItem('ff_categories'))  || [];
+let sales      = JSON.parse(localStorage.getItem('ff_sales'))       || [];
+let debts      = JSON.parse(localStorage.getItem('ff_debts'))       || [];
+let expenses   = JSON.parse(localStorage.getItem('ff_expenses'))    || [];
+let history    = JSON.parse(localStorage.getItem('ff_history'))     || [];
+let cart       = [];
+let payMethod  = 'cash';
+let expMethod  = 'cash';
+let waUrl      = null;
+let currentSale = null;
+let thanksData = null;
+
+// Configurar numeración inicial
+let invCounter = parseInt(localStorage.getItem('ff_inv_counter')) || null;
+if(invCounter === null){
+    const cfgInit = JSON.parse(localStorage.getItem('ff_config'));
+    invCounter = cfgInit && cfgInit.startNum ? cfgInit.startNum : 1;
+    localStorage.setItem('ff_inv_counter', invCounter);
+}
+
+// ════════════════════════════════════════════════════════════════
+// PLANTILLAS WHATSAPP
+// ════════════════════════════════════════════════════════════════
+
+const WA_DEFAULT = `*{negocio}* - NIT {nit}
+
+Hola *{nombre}*, tienes un saldo pendiente de:
+💰 *{monto}*
+
+Detalle:
+{detalle}
+
+📲 MEDIOS DE PAGO:
+📱 {banco}: {cuenta}
+🔑 Llave BRE-B: {llave1}
+🔑 Alias: {llave2}
+
+¡Gracias por tu preferencia! 🙏`;
+
+// Plantilla para agradecimiento por PAGO DE DEUDA
+const WA_THANKS_DEFAULT = `*{negocio}* - NIT {nit}
+
+Hola *{nombre}*! 👋
+
+Queremos agradecerte por tu pago de:
+💰 *{monto}*
+
+Tu deuda ha sido saldada. ¡Gracias por tu confianza!
+
+📲 Si necesitas algo más, escríbenos:
+📱 {banco}: {cuenta}
+
+¡Que tengas un excelente día! 🌟`;
+
+// ✅ NUEVA: Plantilla para confirmación de COMPRA (pago de contado)
+const WA_COMPRA_DEFAULT = `*{negocio}* - NIT {nit}
+
+Hola *{nombre}*! 👋
+
+Gracias por tu compra. Te confirmamos tu pedido:
+
+💰 *Total: {monto}*
+
+Detalle:
+{detalle}
+
+📲 Si necesitas algo más, escríbenos:
+📱 {banco}: {cuenta}
+
+¡Gracias por preferirnos! 🌟`;
+
+// ════════════════════════════════════════════════════════════════
+// CONFIGURACIÓN
+// ════════════════════════════════════════════════════════════════
+
+function defCfg(){
+    return {
+        name:'FUSIÓN Y FOGÓN 🍍',
+        nit:'91182855-1',
+        regimen:'Simplificado',
+        address:'',
+        phone:'3508029292',
+        city:'Lebrija, Santander',
+        bankName:'Nequi',
+        account:'3508029292',
+        llave1:'0090443768',
+        llave2:'@3508029292',
+        waTemplate:WA_DEFAULT,           // Recordatorio de deuda
+        waThanks:WA_THANKS_DEFAULT,      // Agradecimiento por PAGO de deuda
+        waCompra:WA_COMPRA_DEFAULT,      // ✅ NUEVA: Confirmación de COMPRA
+        prefix:'#',
+        startNum:1,
+        logo:null
+    };
+}
+
+function getCfg(){ 
+    return {...defCfg(),...(JSON.parse(localStorage.getItem('ff_config'))||{})}; 
+}
+
+function saveCfgObj(c){ 
+    localStorage.setItem('ff_config',JSON.stringify(c)); 
+}
+
+function loadConfig(){
+    const c=getCfg();
+    gi('cfg-name').value    =c.name;
+    gi('cfg-nit').value     =c.nit;
+    gi('cfg-regimen').value =c.regimen;
+    gi('cfg-address').value =c.address||'';
+    gi('cfg-phone').value   =c.phone;
+    gi('cfg-city').value    =c.city||'';
+    gi('cfg-bankname').value=c.bankName;
+    gi('cfg-account').value =c.account;
+    gi('cfg-llave1').value  =c.llave1;
+    gi('cfg-llave2').value  =c.llave2;
+    gi('cfg-wa-template').value=c.waTemplate||WA_DEFAULT;
+    gi('cfg-wa-thanks').value=c.waThanks||WA_THANKS_DEFAULT;
+    gi('cfg-wa-compra').value=c.waCompra||WA_COMPRA_DEFAULT;  // ✅ NUEVO
+    gi('cfg-prefix').value  =c.prefix||'#';
+    gi('cfg-startnum').value=c.startNum||1;
+    if(c.logo) applyLogo(c.logo);
+    updatePreview(c);
+    updateLabels(c);
+    gi('app-title').innerText=c.name;
+    gi('next-inv-preview').innerText=(c.prefix||'#')+String(invCounter).padStart(4,'0');
+}
+
+function saveConfig(){
+    const prev=getCfg();
+    const c={
+        name:    v('cfg-name')    ||prev.name,
+        nit:     v('cfg-nit')     ||prev.nit,
+        regimen: v('cfg-regimen') ||prev.regimen,
+        address: v('cfg-address'),
+        phone:   v('cfg-phone')   ||prev.phone,
+        city:    v('cfg-city'),
+        bankName:v('cfg-bankname')||prev.bankName,
+        account: v('cfg-account') ||prev.account,
+        llave1:  v('cfg-llave1')  ||prev.llave1,
+        llave2:  v('cfg-llave2')  ||prev.llave2,
+        waTemplate:gi('cfg-wa-template').value||WA_DEFAULT,
+        waThanks:gi('cfg-wa-thanks').value||WA_THANKS_DEFAULT,
+        waCompra:gi('cfg-wa-compra').value||WA_COMPRA_DEFAULT,  // ✅ NUEVO
+        prefix:  v('cfg-prefix')  ||'#',
+        startNum:parseInt(v('cfg-startnum'))||1,
+        logo:    prev.logo
+    };
+    saveCfgObj(c);
+    gi('app-title').innerText=c.name;
+    updatePreview(c);
+    updateLabels(c);
+    gi('next-inv-preview').innerText=c.prefix+String(invCounter).padStart(4,'0');
+    alert('✅ Configuración guardada');
+}
+
+function resetWaTemplates(){ 
+    gi('cfg-wa-template').value=WA_DEFAULT; 
+    gi('cfg-wa-thanks').value=WA_THANKS_DEFAULT;
+    gi('cfg-wa-compra').value=WA_COMPRA_DEFAULT;  // ✅ NUEVO
+    alert('✅ Plantillas restauradas'); 
+}
+
+function updatePreview(c){
+    gi('pv-name').innerText   =c.name;
+    gi('pv-nit').innerText    =c.nit;
+    gi('pv-address').innerText=c.address||'-';
+    gi('pv-phone').innerText  =c.phone;
+    gi('pv-city').innerText   =c.city||'-';
+    gi('pv-bank').innerText   =c.bankName;
+    gi('pv-account').innerText=c.account;
+}
+
+function updateLabels(c){
+    const bk=c.bankName||'Banco', sh=bk.length>9?bk.substring(0,9)+'…':bk;
+    gi('d-bank-lbl').innerText      ='📱 '+bk.toUpperCase();
+    gi('d-bankbal-lbl').innerText   ='📱 SALDO '+bk.toUpperCase();
+    gi('cl-bank-lbl').innerText     =bk+':';
+    gi('cl-expbank-lbl').innerText  =bk+':';
+    gi('cl-bank-titulo').innerText  ='📱 SALDO '+bk.toUpperCase();
+    gi('pay-bank-tab').innerText    ='📱 '+sh;
+    gi('exp-bank-tab').innerText    ='📱 '+sh;
+    gi('edit-bank-opt').innerText   ='📱 '+bk;
+}
+
+// ════════════════════════════════════════════════════════════════
+// LOGO
+// ════════════════════════════════════════════════════════════════
+
+function loadLogo(input){
+    const file=input.files[0]; if(!file) return;
+    const reader=new FileReader();
+    reader.onload=e=>{
+        const b64=e.target.result;
+        const c=getCfg(); c.logo=b64; saveCfgObj(c);
+        applyLogo(b64);
+        alert('✅ Logo guardado');
+    };
+    reader.readAsDataURL(file);
+}
+
+function applyLogo(b64){
+    gi('logo-prev').src=b64; 
+    gi('logo-prev').classList.remove('hidden'); 
+    gi('logo-ph').classList.add('hidden');
+    const btn=gi('logo-btn-header');
+    gi('logo-emoji-hdr').style.display='none';
+    let img=btn.querySelector('img.btn-logo');
+    if(!img){
+        img=document.createElement('img');
+        img.className='btn-logo';
+        img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:10px;';
+        btn.appendChild(img);
+    }
+    img.src=b64;
+}
+
+// ════════════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════════════
+
+function gi(id){return document.getElementById(id);}
+function v(id){return gi(id)?gi(id).value.trim():'';}
+function fmt(n){return '$'+Math.round(n||0).toLocaleString('es-CO');}
+function sid(id,val){const el=gi(id);if(el)el.innerText=val;}
+
+// ════════════════════════════════════════════════════════════════
+// NAVEGACIÓN
+// ════════════════════════════════════════════════════════════════
+
+function goBackToApp(){ 
+    const b=gi('logo-btn-header');
+    b.style.transform='scale(0.9)';
+    setTimeout(()=>b.style.transform='',200); 
+    nav('home'); 
+}
+
+function nav(id){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    gi('section-'+id).classList.add('active');
+    const idx=['home','sell','sales','expenses','inventory','debts','history','close','config'].indexOf(id);
+    const items=document.querySelectorAll('.nav-item');
+    if(idx!==-1&&items[idx]) items[idx].classList.add('active');
+    
+    if(id==='home')      updateDashboard();
+    if(id==='sell')      renderProductsSell();
+    if(id==='sales')     renderSales();
+    if(id==='expenses')  renderExpenses();
+    if(id==='inventory') { renderCatSelect(); renderInventory(); }
+    if(id==='debts')     renderDebts();
+    if(id==='history')   renderHistory();
+    if(id==='close')     renderClose();
+    if(id==='config')    loadConfig();
+}
+
+// ════════════════════════════════════════════════════════════════
+// FACTURA Y NUMERACIÓN
+// ════════════════════════════════════════════════════════════════
+
+function getNextInv(){ 
+    const c=getCfg(); 
+    return (c.prefix||'#')+String(invCounter).padStart(4,'0'); 
+}
+
+function incInv(){ 
+    invCounter++; 
+    localStorage.setItem('ff_inv_counter',invCounter); 
+}
+
+// ════════════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════════════
+
+function updateDashboard(){
+    const cS=calc(s=>s.method==='cash'&&!s.isDebtPayment,'total')+calc(s=>s.method==='mixed'&&!s.isDebtPayment,'cashAmount');
+    const bS=calc(s=>s.method==='bank'&&!s.isDebtPayment,'total')+calc(s=>s.method==='mixed'&&!s.isDebtPayment,'bankAmount');
+    const dpC=calc(s=>s.method==='cash'&&s.isDebtPayment,'total')+calc(s=>s.method==='mixed'&&s.isDebtPayment,'cashAmount');
+    const dpB=calc(s=>s.method==='bank'&&s.isDebtPayment,'total')+calc(s=>s.method==='mixed'&&s.isDebtPayment,'bankAmount');
+    const cred=debts.reduce((a,b)=>a+b.amount,0);
+    const tC=cS+dpC, tB=bS+dpB;
+    const expC=calce(e=>e.method==='cash'); 
+    const expB=calce(e=>e.method==='bank');
+    
+    sid('d-bruto',fmt(tC+tB+cred));
+    sid('d-cash',fmt(tC)); 
+    sid('d-bank',fmt(tB));
+    sid('d-exp',fmt(expC+expB));
+    sid('d-cajacash',fmt(tC-expC)); 
+    sid('d-cajabank',fmt(tB-expB));
+    gi('d-credit-box').style.display=cred>0?'block':'none';
+    if(cred>0) sid('d-credit',fmt(cred));
+    updateLabels(getCfg());
+}
+
+function calc(fn,field){ 
+    return sales.filter(fn).reduce((a,b)=>a+(b[field]||0),0); 
+}
+
+function calce(fn){ 
+    return expenses.filter(fn).reduce((a,b)=>a+b.amount,0); 
+}
+
+// ════════════════════════════════════════════════════════════════
+// CATEGORÍAS Y PRODUCTOS
+// ════════════════════════════════════════════════════════════════
+
+function saveCategory(){
+    const emoji=v('cat-emoji')||'📦';
+    const name=v('cat-name');
+    if(!name) return alert('Escribe el nombre de la categoría');
+    if(categories.find(c=>c.name.toLowerCase()===name.toLowerCase())) 
+        return alert('Ya existe esa categoría');
+    categories.push({id:Date.now(),emoji,name});
+    localStorage.setItem('ff_categories',JSON.stringify(categories));
+    gi('cat-emoji').value=''; 
+    gi('cat-name').value='';
+    renderCatSelect(); 
+    renderInventory();
+    alert('✅ Categoría "'+name+'" creada');
+}
+
+function renderCatSelect(){
+    const sel=gi('prod-cat');
+    sel.innerHTML='<option value="">-- Seleccionar categoría --</option>';
+    categories.forEach(c=>{ 
+        const op=document.createElement('option'); 
+        op.value=c.id; 
+        op.innerText=c.emoji+' '+c.name; 
+        sel.appendChild(op); 
+    });
+}
+
+function saveProduct(){
+    const catId=gi('prod-cat').value;
+    const name=v('prod-name');
+    const cost=parseInt(v('prod-cost'))||0;
+    const price=parseInt(v('prod-price'))||0;
+    const stock=parseInt(v('prod-stock'))||0;
+    const emoji=v('prod-emoji')||'📦';
+    
+    if(!catId) return alert('Selecciona una categoría');
+    if(!name||!price) return alert('Nombre y precio son obligatorios');
+    
+    products.push({
+        id:Date.now(),
+        catId:parseInt(catId),
+        name,
+        cost,
+        price,
+        stock,
+        emoji
+    });
+    localStorage.setItem('ff_products',JSON.stringify(products));
+    ['prod-name','prod-cost','prod-price','prod-stock','prod-emoji'].forEach(id=>gi(id).value='');
+    renderInventory(); 
+    renderCatSelect();
+    alert('✅ Producto guardado');
+}
+
+function renderInventory(){
+    const list=gi('inventory-list');
+    if(!categories.length){ 
+        list.innerHTML='<div class="empty">Crea primero una categoría 👆</div>'; 
+        return; 
+    }
+    
+    list.innerHTML=categories.map(cat=>{
+        const prods=products.filter(p=>p.catId===cat.id);
+        return `<div class="cat-block">
+            <div class="cat-block-header" onclick="toggleCat('cat-body-${cat.id}')">
+                <div class="cat-name"><span>${cat.emoji}</span> ${cat.name}</div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-size:11px;color:#888">${prods.length} prod.</span>
+                    <button onclick="event.stopPropagation();deleteCategory(${cat.id})" style="background:var(--r);color:white;border:none;padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer;">🗑️</button>
+                    <span style="color:var(--n)">▾</span>
+                </div>
+            </div>
+            <div class="cat-block-body" id="cat-body-${cat.id}">
+                ${prods.length===0?'<p style="color:#555;font-size:12px;padding:5px;">Sin productos en esta categoría</p>':
+                prods.map(p=>`
+                    <div class="inv-item">
+                        <div class="row">
+                            <span><b>${p.emoji} ${p.name}</b></span>
+                            <b style="color:var(--n)">${fmt(p.price)}</b>
+                        </div>
+                        <div class="row" style="font-size:12px;color:#888;">
+                            <span>Costo: ${fmt(p.cost)}</span>
+                            <span style="color:${p.stock<=5?'var(--r)':'var(--v)'}">Stock: ${p.stock}</span>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:8px;">
+                            <button onclick="editStock(${p.id})" class="btn-sm" style="background:#555">✏️ Stock</button>
+                            <button onclick="editProduct(${p.id})" class="btn-sm" style="background:var(--a)">✏️ Editar</button>
+                            <button onclick="deleteProduct(${p.id})" class="btn-sm" style="background:var(--r)">🗑️</button>
+                        </div>
+                    </div>`).join('')}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function toggleCat(id){ 
+    const el=gi(id); 
+    if(el){ 
+        el.style.display=el.style.display==='none'?'':'none'; 
+    } 
+}
+
+function deleteCategory(id){
+    if(!confirm('¿Eliminar categoría y TODOS sus productos?')) return;
+    categories=categories.filter(c=>c.id!==id);
+    products=products.filter(p=>p.catId!==id);
+    localStorage.setItem('ff_categories',JSON.stringify(categories));
+    localStorage.setItem('ff_products',JSON.stringify(products));
+    renderInventory(); 
+    renderCatSelect();
+}
+
+function editStock(id){
+    const p=products.find(x=>x.id===id);
+    const ns=prompt(`Stock actual de "${p.name}": ${p.stock}\nNuevo stock:`,p.stock);
+    if(ns===null) return;
+    p.stock=parseInt(ns)||0;
+    localStorage.setItem('ff_products',JSON.stringify(products));
+    renderInventory();
+}
+
+function editProduct(id){
+    const p=products.find(x=>x.id===id);
+    const np=prompt('Nuevo precio para '+p.name+':',p.price);
+    if(np===null) return;
+    p.price=parseInt(np)||p.price;
+    localStorage.setItem('ff_products',JSON.stringify(products));
+    renderInventory();
+}
+
+function deleteProduct(id){
+    if(!confirm('¿Eliminar producto?')) return;
+    products=products.filter(p=>p.id!==id);
+    localStorage.setItem('ff_products',JSON.stringify(products));
+    renderInventory();
+}
+
+// ════════════════════════════════════════════════════════════════
+// VENDER - PRODUCTOS
+// ════════════════════════════════════════════════════════════════
+
+function renderProductsSell(){
+    const area=gi('products-sell-area');
+    const q=(v('search-prod')||'').toLowerCase();
+    
+    if(!products.length){ 
+        area.innerHTML='<div class="empty">📦 Sin productos.<br>Ve a Inventario para agregar.</div>'; 
+        return; 
+    }
+
+    if(q){
+        const filtered=products.filter(p=>p.name.toLowerCase().includes(q)&&p.stock>0);
+        if(!filtered.length){ 
+            area.innerHTML='<div class="empty">No se encontraron productos</div>'; 
+            return; 
+        }
+        area.innerHTML=`<div class="products-grid">${filtered.map(p=>productCardHTML(p)).join('')}</div>`;
+        return;
+    }
+
+    let html='';
+    categories.forEach(cat=>{
+        const prods=products.filter(p=>p.catId===cat.id);
+        if(!prods.length) return;
+        html+=`<div class="categoria-header"><span>${cat.emoji}</span><b>${cat.name}</b><small>${prods.length} productos</small></div>`;
+        html+=`<div class="products-grid">${prods.map(p=>productCardHTML(p)).join('')}</div>`;
+    });
+    
+    const sinCat=products.filter(p=>!categories.find(c=>c.id===p.catId));
+    if(sinCat.length){
+        html+=`<div class="categoria-header"><span>📦</span><b>Sin categoría</b><small>${sinCat.length}</small></div>`;
+        html+=`<div class="products-grid">${sinCat.map(p=>productCardHTML(p)).join('')}</div>`;
+    }
+    area.innerHTML=html||'<div class="empty">Sin productos disponibles</div>';
+}
+
+function productCardHTML(p){
+    const agotado=p.stock<=0;
+    return `<div class="product-card ${agotado?'agotado':''}" onclick="addToCart(${p.id})">
+        <div class="p-emoji">${p.emoji||'📦'}</div>
+        <div class="p-name">${p.name}</div>
+        <div class="p-price">${fmt(p.price)}</div>
+        <div class="p-stock" style="color:${p.stock<=5?'var(--r)':'#888'}">${agotado?'AGOTADO':'Stock: '+p.stock}</div>
+    </div>`;
+}
+
+// ════════════════════════════════════════════════════════════════
+// CARRITO
+// ════════════════════════════════════════════════════════════════
+
+function addToCart(pid){
+    const p=products.find(x=>x.id===pid); 
+    if(!p||p.stock<=0) return;
+    
+    const ex=cart.find(c=>c.id===pid);
+    if(ex){ 
+        if(ex.qty>=p.stock){ 
+            alert('No hay más stock'); 
+            return; 
+        } 
+        ex.qty++; 
+        ex.sub=ex.qty*p.price; 
+    } else {
+        cart.push({
+            id:p.id,
+            name:p.name,
+            price:p.price,
+            cost:p.cost||0,
+            emoji:p.emoji||'📦',
+            qty:1,
+            sub:p.price
+        });
+    }
+    renderCart();
+    
+    const btn=event.currentTarget;
+    if(btn){ 
+        btn.style.borderColor='var(--v)'; 
+        setTimeout(()=>btn.style.borderColor='',600); 
+    }
+}
+
+function renderCart(){
+    if(!cart.length){ 
+        gi('cart-area').style.display='none'; 
+        return; 
+    }
+    
+    gi('cart-area').style.display='block';
+    const total=cart.reduce((a,b)=>a+b.sub,0);
+    const count=cart.reduce((a,b)=>a+b.qty,0);
+    
+    gi('cart-count-badge').innerText=count;
+    gi('cart-items').innerHTML=cart.map((it,i)=>`
+        <div class="cart-item">
+            <div style="flex:1">
+                <b>${it.emoji} ${it.name}</b>
+                <br><small style="color:#888">${fmt(it.price)} × ${it.qty}</small>
+            </div>
+            <div style="text-align:right;display:flex;align-items:center;gap:8px;">
+                <b style="color:var(--n)">${fmt(it.sub)}</b>
+                <button onclick="removeCart(${i})" style="background:var(--r);color:white;border:none;padding:5px 10px;border-radius:6px;font-size:12px;cursor:pointer;">✕</button>
+            </div>
+        </div>`).join('');
+    gi('cart-total').innerText=fmt(total);
+}
+
+function removeCart(i){ 
+    cart.splice(i,1); 
+    renderCart(); 
+}
+
+function clearCart(){ 
+    if(cart.length&&confirm('¿Vaciar carrito?')){ 
+        cart=[]; 
+        renderCart(); 
+    } 
+}
+
+// ════════════════════════════════════════════════════════════════
+// PAGO
+// ════════════════════════════════════════════════════════════════
+
+function openPayModal(){
+    if(!cart.length) return alert('Carrito vacío');
+    
+    updateBankPanel();
+    const total=cart.reduce((a,b)=>a+b.sub,0);
+    
+    ['cash','mixed','credit'].forEach(m=>{ 
+        const el=gi('pay-total-'+m); 
+        if(el) el.innerText=fmt(total); 
+    });
+    
+    // Limpiar campos
+    gi('cash-rec').value=''; 
+    gi('mix-cash').value=''; 
+    gi('mix-bank').value='';
+    gi('credit-name').value=''; 
+    gi('credit-phone').value='';
+    
+    // ✅ NUEVO: Limpiar campos de cliente para pagos de contado
+    gi('cash-client-name').value='';
+    gi('cash-client-phone').value='';
+    gi('mixed-client-name').value='';
+    gi('mixed-client-phone').value='';
+    
+    gi('change-box').style.display='none';
+    gi('mix-status').innerText='Faltan: '+fmt(total);
+    gi('modal-inv-num').innerText=getNextInv();
+    
+    selPayMethod('cash',gi('pay-modal').querySelector('.pay-tab'));
+    gi('pay-modal').style.display='flex';
+}
+
+function updateBankPanel(){
+    const c=getCfg(), total=cart.reduce((a,b)=>a+b.sub,0);
+    gi('panel-bank').innerHTML=`
+        <div class="total-box"><p>TOTAL</p><h2>${fmt(total)}</h2></div>
+        
+        <!-- ✅ NUEVO: Campos opcionales para cliente en transferencia -->
+        <div style="background:#111;padding:12px;border-radius:8px;margin-bottom:12px;border:1px solid #333;">
+            <p style="font-size:11px;color:#888;margin-bottom:8px;">📱 Datos del cliente (opcional - para enviar confirmación)</p>
+            <input type="text" id="bank-client-name" class="input" placeholder="Nombre del cliente" style="margin-top:0;margin-bottom:8px;">
+            <input type="tel" id="bank-client-phone" class="input" placeholder="WhatsApp (ej: 3001234567)" style="margin-top:0;">
+        </div>
+        
+        <div class="card" style="background:#111;margin-top:12px;">
+            <p style="font-size:12px;color:#888;margin-bottom:8px">TRANSFERIR A ${c.bankName.toUpperCase()}:</p>
+            <p style="margin-bottom:6px;">📱 <b>${c.bankName}:</b> ${c.account}</p>
+            <p style="margin-bottom:6px;">🔑 <b>BRE-B:</b> ${c.llave1}</p>
+            <p>🔑 <b>Alias:</b> ${c.llave2}</p>
+        </div>`;
+}
+
+function closePayModal(e){ 
+    if(e&&e.target!==e.currentTarget) return; 
+    gi('pay-modal').style.display='none'; 
+}
+
+function selPayMethod(m,el){
+    payMethod=m;
+    document.querySelectorAll('#pay-modal .pay-tab').forEach(t=>t.classList.remove('active'));
+    if(el) el.classList.add('active');
+    document.querySelectorAll('.pay-panel').forEach(p=>p.classList.remove('active'));
+    gi('panel-'+m).classList.add('active');
+}
+
+function calcChange(){
+    const total=cart.reduce((a,b)=>a+b.sub,0);
+    const rec=parseInt(gi('cash-rec').value)||0;
+    const ch=rec-total;
+    gi('change-box').style.display=ch>=0?'block':'none';
+    gi('change-amt').innerText=Math.abs(ch).toLocaleString('es-CO');
+}
+
+function calcMixed(){
+    const total=cart.reduce((a,b)=>a+b.sub,0);
+    const cash=parseInt(gi('mix-cash').value)||0;
+    const bank=parseInt(gi('mix-bank').value)||0;
+    const rem=total-cash-bank;
+    const st=gi('mix-status');
+    
+    if(rem>0){
+        st.innerText='Faltan: '+fmt(rem);
+        st.style.color='var(--r)';
+    } else if(rem<0){
+        st.innerText='Sobran: '+fmt(Math.abs(rem));
+        st.style.color='var(--n)';
+    } else {
+        st.innerText='✅ Completo';
+        st.style.color='var(--v)';
+    }
+}
+
+// ════════════════════════════════════════════════════════════════
+// PROCESAR VENTA - CORREGIDO PARA MOSTRAR MODAL EN TODOS LOS CASOS
+// ════════════════════════════════════════════════════════════════
+
+function processSale(){
+    const total=cart.reduce((a,b)=>a+b.sub,0);
+    const costT=cart.reduce((a,b)=>a+(b.cost*b.qty),0);
+    const profit=total-costT;
+    const inv=getNextInv();
+    const sid=Date.now();
+    const c=getCfg();
+
+    // Validaciones según método de pago
+    if(payMethod==='cash'){
+        const rec=parseInt(gi('cash-rec').value)||0;
+        if(rec<total) return alert('Efectivo insuficiente');
+    } else if(payMethod==='bank'){
+        // Transferencia no necesita validación de monto recibido
+    } else if(payMethod==='mixed'){
+        const cash=parseInt(gi('mix-cash').value)||0;
+        const bank=parseInt(gi('mix-bank').value)||0;
+        if(cash+bank!==total) return alert('La suma debe ser igual al total');
+    } else if(payMethod==='credit'){
+        const name=v('credit-name');
+        const phone=v('credit-phone');
+        if(!name||!phone) return alert('Complete nombre y WhatsApp del cliente');
+    }
+
+    // Crear objeto venta
+    const sale={
+        id:sid,
+        invoice:inv,
+        total,
+        cost:costT,
+        profit,
+        method:payMethod,
+        items:cart.map(c=>({
+            id:c.id,
+            name:c.name,
+            qty:c.qty,
+            price:c.price,
+            cost:c.cost,
+            emoji:c.emoji
+        })),
+        date:new Date().toLocaleString(),
+        isDebtPayment:false
+    };
+
+    // ✅ NUEVO: Capturar datos del cliente para pagos de contado (opcional)
+    if(payMethod==='cash'){
+        const clientName = v('cash-client-name');
+        const clientPhone = v('cash-client-phone');
+        if(clientName) sale.clientName = clientName;
+        if(clientPhone) sale.clientPhone = clientPhone;
+    } else if(payMethod==='bank'){
+        const clientName = v('bank-client-name');
+        const clientPhone = v('bank-client-phone');
+        if(clientName) sale.clientName = clientName;
+        if(clientPhone) sale.clientPhone = clientPhone;
+    } else if(payMethod==='mixed'){
+        const clientName = v('mixed-client-name');
+        const clientPhone = v('mixed-client-phone');
+        if(clientName) sale.clientName = clientName;
+        if(clientPhone) sale.clientPhone = clientPhone;
+    }
+
+    // Datos de cliente si es fiado
+    if(payMethod==='credit'){
+        sale.clientName=v('credit-name');
+        sale.clientPhone=v('credit-phone');
+        sale.clientDebt=true;
+        
+        // Agregar a deudas (pero también guardar como venta)
+        debts.push({
+            id:sid,
+            name:sale.clientName,
+            phone:sale.clientPhone,
+            amount:total,
+            cost:costT,
+            profit,
+            invoice:inv,
+            detail:cart.map(c=>`- ${c.emoji} ${c.name} (${c.qty}x): ${fmt(c.sub)}`).join('\n'),
+            date:new Date().toLocaleString()
+        });
+        localStorage.setItem('ff_debts',JSON.stringify(debts));
+    }
+
+    // Montos mixtos
+    if(payMethod==='mixed'){
+        sale.cashAmount=parseInt(gi('mix-cash').value)||0;
+        sale.bankAmount=parseInt(gi('mix-bank').value)||0;
+    }
+
+    // Guardar venta
+    sales.push(sale);
+    
+    // Actualizar stock (también para fiados, se entregó la mercancía)
+    cart.forEach(it=>{ 
+        const p=products.find(x=>x.id===it.id); 
+        if(p) p.stock-=it.qty; 
+    });
+    
+    localStorage.setItem('ff_sales',JSON.stringify(sales));
+    localStorage.setItem('ff_products',JSON.stringify(products));
+    incInv();
+
+    // Guardar referencia para modal post-venta
+    currentSale=sale;
+    
+    // Limpiar carrito y cerrar modal de pago
+    cart=[]; 
+    renderCart(); 
+    closePayModal();
+
+    // MOSTRAR MODAL POST-VENTA PARA TODOS LOS MÉTODOS (incluyendo fiado)
+    showPostSaleModal(sale);
+}
+
+// ════════════════════════════════════════════════════════════════
+// MODAL POST-VENTA - CORREGIDO
+// ════════════════════════════════════════════════════════════════
+
+function showPostSaleModal(sale){
+    const c=getCfg();
+    
+    // Configurar mensaje según método de pago
+    let titulo='¡Venta Exitosa!';
+    let subtitulo=`Factura ${sale.invoice}\nTotal: ${fmt(sale.total)}`;
+    let icono='🎉';
+    let btnText='📱 Enviar Confirmación';
+    
+    if(sale.method==='credit'){
+        titulo='📝 Venta Fiada Registrada';
+        subtitulo=`Factura ${sale.invoice}\nCliente: ${sale.clientName}\nTotal: ${fmt(sale.total)}`;
+        icono='📝';
+        btnText='📱 Enviar Recordatorio (Deuda)';
+    }
+    
+    gi('post-sale-icon').innerText=icono;
+    gi('post-sale-title').innerText=titulo;
+    gi('post-sale-details').innerText=subtitulo;
+    
+    // Actualizar texto del botón WhatsApp
+    const waBtn=gi('btn-wa-post');
+    if(waBtn){
+        waBtn.innerText=btnText;
+    }
+    
+    gi('post-sale-modal').style.display='flex';
+}
+
+function closePostSaleModal(){
+    gi('post-sale-modal').style.display='none';
+    
+    // Determinar a dónde navegar según el tipo de venta
+    if(currentSale){
+        if(currentSale.method==='credit'){
+            // Si era fiado, ir a deudas
+            nav('debts');
+        } else {
+            // Si fue pago normal, ir a ventas
+            nav('sales');
+        }
+        currentSale=null;
+    }
+    updateDashboard();
+}
+
+// ════════════════════════════════════════════════════════════════
+// ENVIAR WHATSAPP DESDE MODAL POST-VENTA - CORREGIDO
+// ════════════════════════════════════════════════════════════════
+
+function sendInvoiceWhatsApp(){
+    if(!currentSale) return;
+    
+    const c=getCfg();
+    const s=currentSale;
+    
+    // Preparar detalle de items
+    let detail='';
+    if(s.items && s.items.length){
+        detail=s.items.map(i=>`- ${i.emoji||''} ${i.name} (${i.qty}x): ${fmt(i.price*i.qty)}`).join('\n');
+    } else {
+        detail=s.clientName?`Venta a: ${s.clientName}`:'Venta';
+    }
+    
+    // ✅ CORREGIDO: Elegir plantilla según el caso
+    let template;
+    let phone;
+    
+    if(s.method==='credit'){
+        // Fiado: usar plantilla de RECORDATORIO de deuda
+        template=c.waTemplate||WA_DEFAULT;
+        phone=s.clientPhone;
+    } else if(s.isDebtPayment){
+        // Pago de deuda: usar plantilla de AGRADECIMIENTO
+        template=c.waThanks||WA_THANKS_DEFAULT;
+        phone=s.clientPhone||c.phone;
+    } else {
+        // ✅ Pago de contado (efectivo/transferencia/mixto): usar plantilla de COMPRA
+        template=c.waCompra||WA_COMPRA_DEFAULT;
+        // Usar teléfono del cliente si existe, si no, el del negocio
+        phone=s.clientPhone||c.phone;
+    }
+    
+    // Si es compra normal y no hay cliente, usar "Cliente" genérico
+    let nombreCliente = s.clientName;
+    if(!nombreCliente && s.method!=='credit' && !s.isDebtPayment){
+        nombreCliente = "Cliente";
+    }
+    
+    let msg=template
+        .replace(/{negocio}/g,c.name)
+        .replace(/{nit}/g,c.nit)
+        .replace(/{nombre}/g,nombreCliente||'Cliente')
+        .replace(/{monto}/g,fmt(s.total))
+        .replace(/{detalle}/g,detail)
+        .replace(/{banco}/g,c.bankName)
+        .replace(/{cuenta}/g,c.account)
+        .replace(/{llave1}/g,c.llave1)
+        .replace(/{llave2}/g,c.llave2);
+    
+    // Limpiar y formatear teléfono
+    const cleanPhone=(phone||c.phone).replace(/\D/g,'');
+    const ph=cleanPhone.startsWith('57')?cleanPhone:'57'+cleanPhone;
+    
+    waUrl=`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`;
+    gi('wa-modal').style.display='flex';
+}
+
+function downloadSalePDF(){
+    if(!currentSale) return;
+    generateSalePDF(currentSale);
+    // No cerramos el modal para permitir más acciones
+}
+
+function printSaleTicket(){
+    if(!currentSale) return;
+    printTicket(currentSale);
+    // No cerramos el modal para permitir más acciones
+}
+
+// ════════════════════════════════════════════════════════════════
+// PDF INDIVIDUAL
+// ════════════════════════════════════════════════════════════════
+
+function generateSalePDF(sale){
+    try{
+        const {jsPDF}=window.jspdf;
+        const doc=new jsPDF();
+        const c=getCfg();
+        const fecha=new Date().toLocaleDateString('es-CO');
+        
+        let y=22;
+        
+        // Logo
+        if(c.logo){ 
+            try{ 
+                doc.addImage(c.logo,'JPEG',15,8,22,22); 
+                y=35;
+            }catch(e){} 
+        }
+        
+        // Encabezado
+        doc.setFontSize(16);
+        doc.setTextColor(255,152,0);
+        doc.text(c.name,105,y,{align:'center'});
+        
+        doc.setFontSize(9);
+        doc.setTextColor(100);
+        doc.text(`NIT: ${c.nit} | ${c.regimen}`,105,y+6,{align:'center'});
+        if(c.address) doc.text(c.address,105,y+11,{align:'center'});
+        if(c.city) doc.text(c.city,105,y+16,{align:'center'});
+        
+        // Factura
+        doc.setDrawColor(255,152,0);
+        doc.line(20,y+22,190,y+22);
+        
+        doc.setFontSize(12);
+        doc.setTextColor(0);
+        doc.text(`FACTURA ${sale.invoice}`,105,y+30,{align:'center'});
+        
+        // Datos cliente
+        y+=40;
+        if(sale.clientName){
+            doc.setFontSize(10);
+            doc.text(`Cliente: ${sale.clientName}`,20,y);
+            doc.text(`Tel: ${sale.clientPhone||'-'}`,20,y+5);
+            y+=15;
+        }
+        
+        // Items
+        const items=sale.items&&sale.items.length?sale.items:[{
+            name:sale.clientName?`Venta a: ${sale.clientName}`:'Venta',
+            qty:1,
+            price:sale.total,
+            emoji:'📝'
+        }];
+        
+        doc.autoTable({
+            startY:y,
+            head:[['Producto','Cant','Precio','Total']],
+            body:items.map(i=>[
+                `${i.emoji||''} ${i.name}`,
+                i.qty,
+                fmt(i.price),
+                fmt(i.price*i.qty)
+            ]),
+            theme:'grid',
+            headStyles:{fillColor:[255,152,0],textColor:0,fontStyle:'bold'},
+            styles:{fontSize:10,cellPadding:5}
+        });
+        
+        // Total
+        const fy=doc.lastAutoTable.finalY+10;
+        doc.setFontSize(14);
+        doc.setTextColor(0);
+        doc.text(`TOTAL: ${fmt(sale.total)}`,105,fy,{align:'center'});
+        
+        // Método de pago
+        doc.setFontSize(10);
+        doc.setTextColor(100);
+        const metodo=sale.method==='cash'?'Efectivo':sale.method==='bank'?c.bankName:sale.method==='mixed'?'Mixto':'Crédito';
+        doc.text(`Método de pago: ${metodo}`,105,fy+8,{align:'center'});
+        
+        // Pie
+        doc.setFontSize(8);
+        doc.setTextColor(150);
+        if(c.phone) doc.text(`Tel: ${c.phone}`,105,280,{align:'center'});
+        doc.text('POS Pro v3.3 DEFINITIVO | Jorel Kales - Lebrija, Santander',105,285,{align:'center'});
+        
+        doc.save(`Factura_${sale.invoice}_${fecha.replace(/\//g,'-')}.pdf`);
+        alert('✅ PDF descargado correctamente');
+        
+    }catch(e){ 
+        alert('Error PDF: '+e.message); 
+    }
+}
+
+// ════════════════════════════════════════════════════════════════
+// TICKET IMPRIMIBLE
+// ════════════════════════════════════════════════════════════════
+
+function printTicket(sale){
+    const c=getCfg();
+    const el=gi('ticket-print');
+    
+    // Validar items
+    const items=sale.items&&sale.items.length?sale.items:[{
+        name:sale.clientName?sale.clientName:'Cliente',
+        qty:1,
+        price:sale.total,
+        emoji:'📝'
+    }];
+    
+    el.innerHTML=`
+        ${c.logo?`<img src="${c.logo}" style="width:55px;height:55px;object-fit:cover;border-radius:6px;display:block;margin:0 auto 6px;">` :''}
+        <h4 style="text-align:center;font-size:13px;margin-bottom:3px;">${c.name}</h4>
+        <div style="text-align:center;font-size:10px;color:#555;">NIT: ${c.nit} | ${c.regimen}${c.address?'<br>'+c.address:''}<br>${c.city||''}</div>
+        <div class="ticket-line"></div>
+        <div class="ticket-row"><span>Factura:</span><b>${sale.invoice}</b></div>
+        <div class="ticket-row"><span>Fecha:</span><span>${sale.date}</span></div>
+        ${sale.clientName?`<div class="ticket-row"><span>Cliente:</span><span>${sale.clientName}</span></div>`:''}
+        <div class="ticket-row"><span>Método:</span><span>${sale.method==='cash'?'Efectivo':sale.method==='bank'?c.bankName:sale.method==='mixed'?'Mixto':'Crédito'}</span></div>
+        <div class="ticket-line"></div>
+        ${items.map(i=>`<div class="ticket-row"><span>${i.emoji||''} ${i.name} x${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')}
+        <div class="ticket-line"></div>
+        <div style="text-align:center;font-size:15px;font-weight:bold;margin:6px 0;">TOTAL: ${fmt(sale.total)}</div>
+        <div class="ticket-line"></div>
+        <div style="text-align:center;font-size:10px;color:#666;">${c.phone?'📞 '+c.phone:''}<br>${c.bankName}: ${c.account}<br><br>¡Gracias por su compra!<br>POS Pro v3.3 DEFINITIVO</div>`;
+    
+    setTimeout(()=>{ 
+        if(confirm('¿Imprimir ticket?')) window.print(); 
+    },300);
+}
+
+// ════════════════════════════════════════════════════════════════
+// WHATSAPP Y RETORNO
+// ════════════════════════════════════════════════════════════════
+
+function closeWaModal(){ 
+    gi('wa-modal').style.display='none'; 
+    waUrl=null; 
+}
+
+function confirmWa(){ 
+    if(waUrl){ 
+        sessionStorage.setItem('waOpenTime', Date.now());
+        const btn = document.getElementById('back-float');
+        if(btn) btn.style.display = 'flex';
+        window.open(waUrl,'_blank'); 
+        closeWaModal(); 
+    } 
+}
+
+function returnFromWa() {
+    sessionStorage.removeItem('waOpenTime');
+    const btn = document.getElementById('back-float');
+    if(btn) btn.style.display = 'none';
+    nav('debts');
+}
+
+// Detección automática de retorno
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+        const waTime = sessionStorage.getItem('waOpenTime');
+        if (waTime && (Date.now() - parseInt(waTime)) < 300000) {
+            sessionStorage.removeItem('waOpenTime');
+            const btn = document.getElementById('back-float');
+            if(btn) btn.style.display = 'none';
+        }
+    }
+});
+
+// ════════════════════════════════════════════════════════════════
+// GASTOS
+// ════════════════════════════════════════════════════════════════
+
+function selExpMethod(m,el){ 
+    expMethod=m; 
+    document.querySelectorAll('#section-expenses .pay-tab').forEach(t=>t.classList.remove('active')); 
+    el.classList.add('active'); 
+}
+
+function saveExpense(){
+    const desc=v('exp-desc');
+    const amount=parseInt(v('exp-amount'))||0;
+    
+    if(!desc||!amount) return alert('Complete todos los campos');
+    
+    expenses.push({
+        id:Date.now(),
+        description:desc,
+        amount,
+        method:expMethod,
+        date:new Date().toLocaleString()
+    });
+    
+    localStorage.setItem('ff_expenses',JSON.stringify(expenses));
+    gi('exp-desc').value=''; 
+    gi('exp-amount').value='';
+    renderExpenses(); 
+    updateDashboard();
+}
+
+function renderExpenses(){
+    const c=getCfg();
+    const list=gi('expenses-list');
+    
+    if(!expenses.length){ 
+        list.innerHTML='<div class="empty">Sin gastos hoy 👍</div>'; 
+        return; 
+    }
+    
+    list.innerHTML=[...expenses].reverse().map(e=>`
+        <div class="card">
+            <div class="row"><span>${e.description}</span><span class="tag tag-${e.method==='cash'?'ef':'bk'}">${e.method==='cash'?'Efectivo':c.bankName}</span></div>
+            <div class="row" style="font-size:12px;color:#888;margin-top:4px">
+                <span>${e.date}</span>
+                <b style="color:var(--r)">${fmt(e.amount)}</b>
+            </div>
+            <button onclick="deleteExpense(${e.id})" class="btn btn-r" style="padding:8px;margin-top:8px;font-size:12px;">🗑️ Eliminar gasto</button>
+        </div>`).join('');
+}
+
+function deleteExpense(id){
+    if(!confirm('¿Eliminar este gasto?')) return;
+    expenses=expenses.filter(e=>e.id!==id);
+    localStorage.setItem('ff_expenses',JSON.stringify(expenses));
+    renderExpenses(); 
+    updateDashboard();
+}
+
+// ════════════════════════════════════════════════════════════════
+// VENTAS
+// ════════════════════════════════════════════════════════════════
+
+function renderSales(){
+    const c=getCfg();
+    const list=gi('sales-list');
+    
+    gi('sales-badge').innerText=sales.length+' venta'+(sales.length!==1?'s':'');
+    
+    if(!sales.length){ 
+        list.innerHTML='<div class="empty">Sin ventas aún</div>'; 
+        return; 
+    }
+    
+    list.innerHTML=[...sales].reverse().map(s=>{
+        // Estadísticas del cliente si existe
+        let clientStats='';
+        if(s.clientName){
+            const clientSales=sales.filter(x=>x.clientName===s.clientName);
+            const totalCompras=clientSales.reduce((a,b)=>a+b.total,0);
+            const veces=clientSales.length;
+            clientStats=`<div class="client-stats">
+                <div class="client-stat-row"><span>Compras:</span><b>${veces}</b></div>
+                <div class="client-stat-row"><span>Total histórico:</span><b>${fmt(totalCompras)}</b></div>
+            </div>`;
+        }
+        
+        return `<div class="sale-card">
+            <div class="row">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="inv-badge">${s.invoice||'#----'}</span>
+                    <span class="tag tag-${s.method==='cash'?'ef':s.method==='bank'?'bk':s.method==='mixed'?'mx':s.isDebtPayment?'py':'cr'}">
+                        ${s.method==='cash'?'Efectivo':s.method==='bank'?c.bankName:s.method==='mixed'?'Mixto':s.isDebtPayment?'Pago Deuda':'Fiado'}
+                    </span>
+                </div>
+                <b style="font-size:17px">${fmt(s.total)}</b>
+            </div>
+            ${s.clientName?`<div style="font-size:12px;color:var(--p);margin-bottom:4px">👤 ${s.clientName}</div>`:''}
+            ${s.note?`<div style="font-size:12px;color:var(--p);margin-bottom:4px">${s.note}</div>`:''}
+            ${s.items&&s.items.length?`<div style="font-size:12px;color:#888;margin:4px 0">${s.items.map(i=>`${i.emoji||''} ${i.name}${i.qty>1?' ('+i.qty+'x)':''}`).join(', ')}</div>`:''}
+            ${s.method==='mixed'?`<div style="font-size:11px;color:#888">Ef: ${fmt(s.cashAmount)} | ${c.bankName}: ${fmt(s.bankAmount)}</div>`:''}
+            <div class="row" style="font-size:11px;color:#666;margin-top:4px">
+                <span>${s.date}</span>
+                <span>Util: ${fmt(s.profit||0)}</span>
+            </div>
+            ${clientStats}
+            <div style="display:flex;gap:8px;margin-top:8px;">
+                <button onclick="resendSale(${s.id})" class="btn-sm" style="background:var(--wa)">📤 Reenviar</button>
+                <button onclick="editSale(${s.id})" class="btn-sm" style="background:var(--a)">✏️ Editar</button>
+                <button onclick="voidSale(${s.id})" class="btn-sm" style="background:var(--r)">🗑️ Anular</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function resendSale(id){
+    const s=sales.find(x=>x.id===id);
+    if(!s) return;
+    
+    currentSale=s;
+    showPostSaleModal(s);
+}
+
+function voidSale(id){
+    if(!confirm('¿Anular esta venta?')) return;
+    
+    const s=sales.find(x=>x.id===id);
+    if(s&&s.items) {
+        s.items.forEach(it=>{ 
+            const p=products.find(x=>x.id===it.id); 
+            if(p) p.stock+=it.qty; 
+        });
+    }
+    
+    sales=sales.filter(x=>x.id!==id);
+    localStorage.setItem('ff_sales',JSON.stringify(sales));
+    localStorage.setItem('ff_products',JSON.stringify(products));
+    renderSales(); 
+    updateDashboard();
+}
+
+function editSale(id){
+    const c=getCfg();
+    const s=sales.find(x=>x.id===id);
+    
+    gi('edit-id').value=id; 
+    gi('edit-method').value=s.method; 
+    gi('edit-amount').value=s.total;
+    gi('edit-bank-opt').innerText='📱 '+c.bankName;
+    gi('edit-modal').style.display='flex';
+}
+
+function closeEditModal(e){ 
+    if(e&&e.target!==e.currentTarget) return; 
+    gi('edit-modal').style.display='none'; 
+}
+
+function saveEdit(){
+    const id=parseInt(gi('edit-id').value);
+    const s=sales.find(x=>x.id===id);
+    
+    s.method=gi('edit-method').value; 
+    s.total=parseInt(gi('edit-amount').value)||s.total;
+    
+    if(s.items){ 
+        const ct=s.items.reduce((a,i)=>a+(i.cost*i.qty),0); 
+        s.profit=s.total-ct; 
+    }
+    
+    localStorage.setItem('ff_sales',JSON.stringify(sales));
+    closeEditModal(); 
+    renderSales(); 
+    updateDashboard();
+}
+
+// ════════════════════════════════════════════════════════════════
+// DEUDAS
+// ════════════════════════════════════════════════════════════════
+
+function renderDebts(){
+    const list=gi('debts-list');
+    const total=debts.reduce((a,b)=>a+b.amount,0);
+    
+    gi('total-deuda').innerText=fmt(total);
+    
+    if(!debts.length){ 
+        list.innerHTML='<div class="empty">✅ Sin deudas pendientes</div>'; 
+        return; 
+    }
+    
+    // Calcular estadísticas por cliente
+    const clientStats={};
+    debts.forEach(d=>{
+        if(!clientStats[d.name]){
+            clientStats[d.name]={count:0,total:0,phone:d.phone};
+        }
+        clientStats[d.name].count++;
+        clientStats[d.name].total+=d.amount;
+    });
+    
+    list.innerHTML=debts.map(d=>{
+        const stats=clientStats[d.name];
+        const statsHtml=stats.count>1?`<div class="client-stats" style="margin-top:8px;">
+            <div class="client-stat-row"><span>Deudas pendientes:</span><b>${stats.count}</b></div>
+            <div class="client-stat-row"><span>Total adeudado:</span><b style="color:var(--r)">${fmt(stats.total)}</b></div>
+        </div>`:'';
+        
+        return `<div class="debt-card">
+            <div class="row">
+                <div>
+                    <b style="font-size:15px">${d.name}</b>
+                    ${d.invoice?`<span class="inv-badge" style="font-size:10px;margin-left:6px">${d.invoice}</span>`:''}
+                    <br><small style="color:#888">${d.date}</small>
+                </div>
+                <span style="color:var(--r);font-size:20px;font-weight:800">${fmt(d.amount)}</span>
+            </div>
+            <div style="background:#111;padding:10px;border-radius:8px;margin:10px 0;font-size:12px;line-height:1.6">
+                ${d.detail.replace(/\n/g,'<br>')}
+            </div>
+            ${statsHtml}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button onclick="sendReminder('${d.phone}','${d.name.replace(/'/g,"\\'")}','${d.detail.replace(/\n/g,'\\n').replace(/'/g,"\\'")}',${d.amount})" class="btn-sm" style="background:var(--wa)">📱 WhatsApp</button>
+                <button onclick="payDebt(${d.id})" class="btn-sm" style="background:var(--a)">💵 Pagar</button>
+                <button onclick="deleteDebt(${d.id})" class="btn-sm" style="background:var(--r)">🗑️</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function sendReminder(phone,name,detail,amount){
+    const c=getCfg();
+    
+    let msg=(c.waTemplate||WA_DEFAULT)
+        .replace(/{negocio}/g,c.name)
+        .replace(/{nit}/g,c.nit)
+        .replace(/{nombre}/g,name)
+        .replace(/{monto}/g,fmt(amount))
+        .replace(/{detalle}/g,detail)
+        .replace(/{banco}/g,c.bankName)
+        .replace(/{cuenta}/g,c.account)
+        .replace(/{llave1}/g,c.llave1)
+        .replace(/{llave2}/g,c.llave2);
+    
+    const ph=(phone.replace(/\D/g,'')).startsWith('57')?phone.replace(/\D/g,''):'57'+phone.replace(/\D/g,'');
+    waUrl=`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`;
+    gi('wa-modal').style.display='flex';
+}
+
+function payDebt(id){
+    const debt=debts.find(d=>d.id===id); 
+    if(!debt) return;
+    
+    const m=prompt('Método:\n1=Efectivo\n2=Transferencia\n3=Mixto','1'); 
+    if(!m) return;
+    
+    const pm=m==='2'?'bank':m==='3'?'mixed':'cash';
+    let cA=0, bA=0;
+    
+    if(pm==='mixed'){ 
+        cA=parseInt(prompt('Monto efectivo:','0'))||0; 
+        bA=debt.amount-cA; 
+    }
+    
+    const inv=getNextInv();
+    
+    // Crear venta de pago
+    const paymentSale={
+        id:Date.now(),
+        invoice:inv,
+        total:debt.amount,
+        cost:debt.cost,
+        profit:debt.profit,
+        method:pm,
+        cashAmount:pm==='mixed'?cA:(pm==='cash'?debt.amount:0),
+        bankAmount:pm==='mixed'?bA:(pm==='bank'?debt.amount:0),
+        items:[],
+        date:new Date().toLocaleString(),
+        note:'💵 Pago deuda: '+debt.name,
+        isDebtPayment:true,
+        originalDebtId:debt.id,
+        clientName:debt.name,
+        clientPhone:debt.phone
+    };
+    
+    sales.push(paymentSale);
+    incInv();
+    
+    // Eliminar deuda
+    debts=debts.filter(d=>d.id!==id);
+    localStorage.setItem('ff_sales',JSON.stringify(sales));
+    localStorage.setItem('ff_debts',JSON.stringify(debts));
+    
+    renderDebts(); 
+    updateDashboard();
+    
+    // Mostrar modal de agradecimiento
+    showThanksModal(debt.name,debt.amount,debt.phone);
+}
+
+function showThanksModal(name,amount,phone){
+    thanksData={name,amount,phone};
+    gi('thanks-client').innerText=name;
+    gi('thanks-amount').innerText=fmt(amount);
+    gi('thanks-modal').style.display='flex';
+}
+
+function closeThanksModal(){
+    gi('thanks-modal').style.display='none';
+    thanksData=null;
+}
+
+function sendThanksWhatsApp(){
+    if(!thanksData) return;
+    
+    const c=getCfg();
+    const {name,amount,phone}=thanksData;
+    
+    let msg=(c.waThanks||WA_THANKS_DEFAULT)
+        .replace(/{negocio}/g,c.name)
+        .replace(/{nit}/g,c.nit)
+        .replace(/{nombre}/g,name)
+        .replace(/{monto}/g,fmt(amount))
+        .replace(/{banco}/g,c.bankName)
+        .replace(/{cuenta}/g,c.account)
+        .replace(/{llave1}/g,c.llave1)
+        .replace(/{llave2}/g,c.llave2);
+    
+    const ph=(phone.replace(/\D/g,'')).startsWith('57')?phone.replace(/\D/g,''):'57'+phone.replace(/\D/g,'');
+    waUrl=`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`;
+    gi('wa-modal').style.display='flex';
+    
+    closeThanksModal();
+}
+
+function deleteDebt(id){
+    if(!confirm('¿Eliminar deuda sin registrar pago?')) return;
+    debts=debts.filter(d=>d.id!==id);
+    localStorage.setItem('ff_debts',JSON.stringify(debts));
+    renderDebts();
+}
+
+// ════════════════════════════════════════════════════════════════
+// CIERRE DE CAJA
+// ════════════════════════════════════════════════════════════════
+
+function renderClose(){
+    const c=getCfg();
+    const cashV=calc(s=>s.method==='cash'&&!s.isDebtPayment,'total')+calc(s=>s.method==='mixed'&&!s.isDebtPayment,'cashAmount');
+    const bankV=calc(s=>s.method==='bank'&&!s.isDebtPayment,'total')+calc(s=>s.method==='mixed'&&!s.isDebtPayment,'bankAmount');
+    const cashP=calc(s=>s.method==='cash'&&s.isDebtPayment,'total')+calc(s=>s.method==='mixed'&&s.isDebtPayment,'cashAmount');
+    const bankP=calc(s=>s.method==='bank'&&s.isDebtPayment,'total')+calc(s=>s.method==='mixed'&&s.isDebtPayment,'bankAmount');
+    const cred=debts.reduce((a,b)=>a+b.amount,0);
+    const tC=cashV+cashP, tB=bankV+bankP;
+    const expC=calce(e=>e.method==='cash'), expB=calce(e=>e.method==='bank');
+    
+    gi('cl-bank-lbl').innerText=c.bankName+':'; 
+    gi('cl-expbank-lbl').innerText=c.bankName+':';
+    gi('cl-bank-titulo').innerText='📱 SALDO '+c.bankName.toUpperCase();
+    
+    sid('cl-cashv',cashV.toLocaleString('es-CO')); 
+    sid('cl-bankv',bankV.toLocaleString('es-CO'));
+    sid('cl-dp',(cashP+bankP).toLocaleString('es-CO')); 
+    sid('cl-cred',cred.toLocaleString('es-CO'));
+    sid('cl-total',(tC+tB+cred).toLocaleString('es-CO'));
+    sid('cl-expcash',expC.toLocaleString('es-CO')); 
+    sid('cl-expbank',expB.toLocaleString('es-CO'));
+    sid('cl-exptotal',(expC+expB).toLocaleString('es-CO'));
+    sid('cl-cashrec',tC.toLocaleString('es-CO')); 
+    sid('cl-cashgast',expC.toLocaleString('es-CO'));
+    sid('cl-cashfin',(tC-expC).toLocaleString('es-CO'));
+    sid('cl-bankrec',tB.toLocaleString('es-CO')); 
+    sid('cl-bankgast',expB.toLocaleString('es-CO'));
+    sid('cl-bankfin',(tB-expB).toLocaleString('es-CO'));
+    
+    gi('cl-credit-box').style.display=cred>0?'block':'none';
+    if(cred>0) sid('cl-creditpend',cred.toLocaleString('es-CO'));
+}
+
+function archiveDay(){
+    const c=getCfg();
+    if(!sales.length&&!expenses.length){ 
+        alert('No hay movimientos para archivar'); 
+        return; 
+    }
+    
+    const cashV=calc(s=>s.method==='cash'&&!s.isDebtPayment,'total')+calc(s=>s.method==='mixed'&&!s.isDebtPayment,'cashAmount');
+    const bankV=calc(s=>s.method==='bank'&&!s.isDebtPayment,'total')+calc(s=>s.method==='mixed'&&!s.isDebtPayment,'bankAmount');
+    const cashP=calc(s=>s.method==='cash'&&s.isDebtPayment,'total')+calc(s=>s.method==='mixed'&&s.isDebtPayment,'cashAmount');
+    const bankP=calc(s=>s.method==='bank'&&s.isDebtPayment,'total')+calc(s=>s.method==='mixed'&&s.isDebtPayment,'bankAmount');
+    const cred=debts.reduce((a,b)=>a+b.amount,0);
+    const tC=cashV+cashP, tB=bankV+bankP;
+    const expC=calce(e=>e.method==='cash'), expB=calce(e=>e.method==='bank'), totalExp=expC+expB;
+    
+    const cierre={
+        id:Date.now(),
+        fecha:new Date().toLocaleString(),
+        efectivoVentas:cashV,
+        nequiVentas:bankV,
+        efectivoPagos:cashP,
+        nequiPagos:bankP,
+        totalEfectivo:tC,
+        totalNequi:tB,
+        creditoPendiente:cred,
+        gastosEfectivo:expC,
+        gastosNequi:expB,
+        totalGastos:totalExp,
+        efectivoEnCaja:tC-expC,
+        saldoEnBanco:tB-expB,
+        deudasPendientes:debts.length,
+        numVentas:sales.length
+    };
+
+    // Generar PDF
+    try{
+        const {jsPDF}=window.jspdf;
+        const doc=new jsPDF();
+        const fecha=new Date().toLocaleDateString('es-CO');
+        let y=22;
+        
+        if(c.logo){ 
+            try{ 
+                doc.addImage(c.logo,'JPEG',15,8,22,22); 
+            }catch(e){} 
+        }
+        
+        doc.setFontSize(16);
+        doc.setTextColor(255,152,0);
+        doc.text(c.name,105,y,{align:'center'});
+        
+        doc.setFontSize(9);
+        doc.setTextColor(100);
+        doc.text(`NIT: ${c.nit} | ${c.regimen}`,105,y+6,{align:'center'});
+        if(c.address) doc.text(c.address,105,y+11,{align:'center'});
+        if(c.city) doc.text(c.city,105,y+16,{align:'center'});
+        doc.text(`Cierre: ${fecha}`,105,y+22,{align:'center'});
+        
+        doc.setDrawColor(255,152,0); 
+        doc.line(20,y+27,190,y+27);
+        
+        doc.setFontSize(12);
+        doc.setTextColor(0);
+        doc.text('REPORTE DE CIERRE DE CAJA',105,y+35,{align:'center'});
+        
+        doc.autoTable({
+            startY:y+41,
+            head:[['CONCEPTO','EFECTIVO',c.bankName.toUpperCase(),'TOTAL']],
+            body:[
+                ['Ventas del Día',fmt(cashV),fmt(bankV),fmt(cashV+bankV)],
+                ['Pagos de Deudas',fmt(cashP),fmt(bankP),fmt(cashP+bankP)],
+                ['Gastos','-'+fmt(expC),'-'+fmt(expB),'-'+fmt(totalExp)],
+                ['SALDO FINAL',fmt(tC-expC),fmt(tB-expB),fmt((tC-expC)+(tB-expB))]
+            ],
+            theme:'grid',
+            headStyles:{fillColor:[255,152,0],textColor:0,fontStyle:'bold'},
+            styles:{fontSize:11,cellPadding:5},
+            columnStyles:{0:{fontStyle:'bold'},3:{fontStyle:'bold'}}
+        });
+        
+        const fy=doc.lastAutoTable.finalY;
+        if(cred>0){ 
+            doc.setTextColor(244,67,54);
+            doc.setFontSize(11);
+            doc.text(`CRÉDITO PENDIENTE: ${fmt(cred)} (${debts.length} deuda${debts.length>1?'s':''})`,105,fy+10,{align:'center'}); 
+        }
+        
+        doc.setFontSize(8);
+        doc.setTextColor(150);
+        if(c.phone) doc.text(`Tel: ${c.phone} | ${c.bankName}: ${c.account}`,105,275,{align:'center'});
+        doc.text('POS Pro v3.3 DEFINITIVO | Desarrollado por Jorel Kales - Lebrija, Santander',105,280,{align:'center'});
+        
+        doc.save(`Cierre_${fecha.replace(/\//g,'-')}.pdf`);
+        
+    }catch(e){ 
+        alert('Error PDF: '+e.message); 
+    }
+
+    // Guardar historial
+    history.push(cierre); 
+    localStorage.setItem('ff_history',JSON.stringify(history));
+    
+    // Limpiar día
+    sales=[]; 
+    expenses=[];
+    localStorage.setItem('ff_sales',JSON.stringify([]));
+    localStorage.setItem('ff_expenses',JSON.stringify([]));
+    
+    alert(`✅ DÍA ARCHIVADO\nPDF descargado · Cierre #${history.length}\n\nEfectivo: ${fmt(cierre.efectivoEnCaja)}\n${c.bankName}: ${fmt(cierre.saldoEnBanco)}`);
+    
+    updateDashboard(); 
+    nav('history');
+}
+
+// ════════════════════════════════════════════════════════════════
+// HISTORIAL
+// ════════════════════════════════════════════════════════════════
+
+function renderHistory(){
+    const c=getCfg();
+    const list=gi('history-list');
+    const h=JSON.parse(localStorage.getItem('ff_history'))||[]; 
+    history=h;
+    
+    if(!h.length){ 
+        list.innerHTML='<div class="empty">📭 Sin cierres aún.<br>Ve a Cierre para archivar tu primer día.</div>'; 
+        return; 
+    }
+    
+    list.innerHTML=[...h].reverse().map((hh,idx)=>`
+        <div class="card" style="border:2px solid var(--n);">
+            <div style="background:var(--n);color:black;padding:10px 14px;border-radius:10px 10px 0 0;margin:-15px -15px 12px;display:flex;justify-content:space-between;align-items:center;">
+                <b>📅 ${hh.fecha}</b>
+                <span style="font-size:11px;background:rgba(0,0,0,0.15);padding:3px 10px;border-radius:10px;">Cierre #${h.length-idx}</span>
+            </div>
+            <div class="row"><span style="color:#888">Ventas Ef.:</span><b style="color:var(--v)">${fmt(hh.efectivoVentas||0)}</b></div>
+            <div class="row"><span style="color:#888">Ventas ${c.bankName}:</span><b style="color:var(--a)">${fmt(hh.nequiVentas||0)}</b></div>
+            ${(hh.efectivoPagos+hh.nequiPagos)>0?`<div class="row"><span style="color:#888">Pagos deudas:</span><b style="color:var(--p)">${fmt((hh.efectivoPagos||0)+(hh.nequiPagos||0))}</b></div>`:''}
+            <div class="row" style="border-top:1px solid #333;padding-top:8px;margin-top:4px"><b>Total ingresado:</b><b style="color:var(--n)">${fmt((hh.totalEfectivo||0)+(hh.totalNequi||0))}</b></div>
+            <div class="row"><span style="color:#888">Gastos:</span><b style="color:var(--r)">${fmt(hh.totalGastos||0)}</b></div>
+            <div style="background:#0a0a0a;padding:12px;border-radius:8px;margin-top:10px;">
+                <div class="row"><span style="color:#888">Ef. en caja:</span><b style="color:var(--v);font-size:18px">${fmt(hh.efectivoEnCaja||0)}</b></div>
+                <div class="row"><span style="color:#888">Saldo ${c.bankName}:</span><b style="color:var(--a);font-size:18px">${fmt(hh.saldoEnBanco||0)}</b></div>
+                ${hh.creditoPendiente>0?`<div class="row"><span style="color:#888">Crédito pend.:</span><b style="color:var(--r)">${fmt(hh.creditoPendiente)}</b></div>`:''}
+            </div>
+        </div>`).join('');
+}
+
+function clearHistory(){
+    if(!confirm('¿Borrar TODO el historial permanentemente?')) return;
+    history=[]; 
+    localStorage.setItem('ff_history',JSON.stringify([])); 
+    renderHistory();
+}
+
+// ════════════════════════════════════════════════════════════════
+// DONACIÓN
+// ════════════════════════════════════════════════════════════════
+
+function openDonateModal(){ 
+    gi('donate-modal').style.display='flex'; 
+}
+
+function closeDonateModal(e){ 
+    if(e&&e.target!==e.currentTarget) return; 
+    gi('donate-modal').style.display='none'; 
+}
+
+function hideDonateBtn(e){ 
+    e.stopPropagation(); 
+    gi('donate-btn').style.display='none'; 
+    localStorage.setItem('donateHidden','1'); 
+}
+
+function neverDonate(){ 
+    localStorage.setItem('donateNever','1'); 
+    gi('donate-modal').style.display='none'; 
+    gi('donate-btn').style.display='none'; 
+}
+
+function checkDonate(){ 
+    if(localStorage.getItem('donateNever')==='1'||localStorage.getItem('donateHidden')==='1') 
+        gi('donate-btn').style.display='none'; 
+}
+
+function copyText(t){
+    navigator.clipboard.writeText(t).then(()=>alert('📋 Copiado: '+t)).catch(()=>{ 
+        const i=document.createElement('input');
+        i.value=t;
+        document.body.appendChild(i);
+        i.select();
+        document.execCommand('copy');
+        document.body.removeChild(i);
+        alert('📋 Copiado: '+t); 
+    });
+}
+
+// ════════════════════════════════════════════════════════════════
+// INICIAR
+// ════════════════════════════════════════════════════════════════
+
+loadConfig();
+checkDonate();
+updateDashboard();
+renderCatSelect();
+
+console.log('═══════════════════════════════════════════════════════════════');
+console.log('  POS Pro v3.3 DEFINITIVO - FUSIONADO Y CORREGIDO');
+console.log('  by Jorel Kales - Lebrija, Santander 🇨🇴');
+console.log('═══════════════════════════════════════════════════════════════');
+console.log('✅ CORRECCIÓN PRINCIPAL:');
+console.log('   • Modal post-venta ahora aparece en TODAS las ventas');
+console.log('   • Incluyendo ventas fiadas (crédito)');
+console.log('   • PDF, WhatsApp y Ticket disponibles para todos');
+console.log('   • Plantillas WhatsApp diferenciadas:');
+console.log('     - Compra (contado) → Confirmación de compra');
+console.log('     - Pago de deuda → Agradecimiento');
+console.log('     - Fiado → Recordatorio de deuda');
+console.log('═══════════════════════════════════════════════════════════════');
+
+</script>
+</body>
+</html>
